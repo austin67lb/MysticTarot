@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Mystic Tarot: draw tarot spreads, browse all 78 Rider-Waite-Smith cards, and keep a private reading journal. Works offline. English and Russian.">
+<meta property="og:title" content="Mystic Tarot">
+<meta property="og:description" content="Draw tarot spreads, browse 78 cards and keep a private reading journal. English and Russian.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#c9a84c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -306,6 +312,22 @@ button,.btn,.btn-sm,.tb,.lb,.tc,.bc,.cei,.si,.jn-client-item,.jn-reading-card,.f
   .bx{background:rgba(30,21,69,.92);}
   .sb{background:rgba(30,21,69,.88);}
 }
+
+/* --- phone / PWA / a11y additions --- */
+.w{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));}
+@supports(height:100dvh){body{min-height:100dvh;}}
+@media(max-width:700px){input,select,textarea{font-size:16px!important;}}
+@media(pointer:coarse){.lb,.btn-sm,.tb,.ft-nb{min-height:40px;}}
+@media(display-mode:standalone){html,body{overscroll-behavior-y:none;}}
+button,.btn,.btn-sm,.tb,.lb{touch-action:manipulation;}
+:focus-visible{outline:2px solid var(--gl);outline-offset:2px;}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+.mt-note{margin:0 0 14px;text-align:center;}
+.mt-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;display:flex;gap:10px;align-items:center;max-width:min(94vw,460px);padding:10px 14px;background:rgba(30,21,69,.96);border:1px solid var(--gold);border-radius:14px;color:var(--tx);font-size:.9rem;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+.mt-pill button{font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.08em;cursor:pointer;border-radius:8px;border:1px solid var(--gold);background:rgba(201,168,76,.18);color:var(--gold);padding:7px 12px;}
+.mt-pill .x{border:none;background:transparent;color:var(--dm);font-size:1rem;padding:4px 6px;}
+@media(orientation:landscape) and (max-height:500px){header{padding:10px 16px 8px;margin-bottom:10px;}header h1{font-size:1.3rem;}header .sub{display:none;}header>a{font-size:1.3rem!important;margin:0!important;}}
 </style>
 </head>
 <body>
@@ -439,12 +461,12 @@ button,.btn,.btn-sm,.tb,.lb,.tc,.bc,.cei,.si,.jn-client-item,.jn-reading-card,.f
   <div class="bx">
     <div class="cust-sec-title" id="T_cust_manage_title">Manage Customizations</div>
     <div class="manage-row">
-      <button class="btn-sm" onclick="exportData()" id="T_cust_export">&#8595; Export Data</button>
-      <button class="btn-sm" onclick="document.getElementById('import_file').click()" id="T_cust_import">&#8593; Import Data</button>
-      <input type="file" id="import_file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn-sm" onclick="exportData()" id="T_cust_export">&#8595; Export Decks</button>
+      <button class="btn-sm" onclick="document.getElementById('import_file').click()" id="T_cust_import">&#8593; Import Decks</button>
+      <input type="file" id="import_file" accept=".zip,.json,application/zip,application/json" style="display:none" onchange="importData(event)">
       <button class="btn-sm btn-danger" onclick="resetAll()" id="T_cust_reset">&#8635; Reset All</button>
     </div>
-    <p style="font-size:.78rem;color:var(--dm);font-style:italic;margin-top:10px;" id="T_cust_manage_hint">Export saves all custom images and edits as a JSON file you can import on any device.</p>
+    <p style="font-size:.78rem;color:var(--dm);font-style:italic;margin-top:10px;" id="T_cust_manage_hint">Export Decks saves all custom cards, edits and images in one compressed .zip file you can import on any device. “Export options” can add your journal too. Older .json backups still import.</p>
   </div>
 </div>
 <div class="pn" id="pn_journal">
@@ -601,8 +623,8 @@ en:{
   cust_edit_hint:"Click any card to upload a custom image or edit its name, keywords and meanings in both languages.",
   cust_new_title:"Custom Cards",cust_new_hint:"Create your own cards with custom images and meanings in both languages.",
   cust_add:"+ Add New Card",cust_manage_title:"Manage Customizations",
-  cust_export:"↓ Export Data",cust_import:"↑ Import Data",cust_reset:"↻ Reset All",
-  cust_manage_hint:"Export saves all custom images and edits as a JSON file you can import on any device.",
+  cust_export:"↓ Export Decks",cust_import:"↑ Import Decks",cust_reset:"↻ Reset All",
+  cust_manage_hint:"Export Decks saves all custom cards, edits and images in one compressed .zip file you can import on any device. “Export options” can add your journal too. Older .json backups still import.",
   emod_img_hint:"Upload a custom image. Portrait orientation (2:3) recommended. Stored in your browser.",
   emod_upload:"Upload Image",emod_remove_img:"Remove Custom Image",
   emod_symbol:"Symbol / Emoji",emod_cancel:"Cancel",emod_save:"✓ Save",
@@ -703,8 +725,8 @@ ru:{
   cust_edit_hint:"Нажмите на любую карту, чтобы загрузить изображение или изменить значения.",
   cust_new_title:"Пользовательские карты",cust_new_hint:"Создайте свои карты.",
   cust_add:"+ Добавить карту",cust_manage_title:"Управление",
-  cust_export:"↓ Экспорт",cust_import:"↑ Импорт",cust_reset:"↻ Сбросить всё",
-  cust_manage_hint:"Экспорт сохраняет все изменения в JSON.",
+  cust_export:"↓ Экспорт колод",cust_import:"↑ Импорт колод",cust_reset:"↻ Сбросить всё",
+  cust_manage_hint:"«Экспорт колод» сохраняет все свои карты, правки и изображения в одном сжатом .zip-файле, который можно импортировать на любом устройстве. Через «Параметры экспорта» можно добавить и журнал. Старые копии .json по-прежнему импортируются.",
   emod_img_hint:"Загрузите изображение. Рекомендуемое соотношение: 2:3.",
   emod_upload:"Загрузить",emod_remove_img:"Удалить изображение",
   emod_symbol:"Символ / Эмодзи",emod_cancel:"Отмена",emod_save:"✓ Сохранить",
@@ -820,19 +842,32 @@ function imgOpenDB(cb){
     req.onerror=function(e){cb(e.target.error||new Error('idb open failed'));};
   }catch(ex){cb(ex);}
 }
-function imgPut(id,dataUrl,cb){
-  imgCache[id]=dataUrl;
+function dataUrlToBlob(u){
+  var i=u.indexOf(','),meta=u.slice(5,i),b64=/;base64$/.test(meta),type=meta.replace(/;base64$/,'')||'application/octet-stream',raw=u.slice(i+1),a;
+  if(b64){var bin=atob(raw);a=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);}
+  else a=new TextEncoder().encode(decodeURIComponent(raw));
+  return new Blob([a],{type:type});
+}
+function imgRevoke(id){var o=imgCache[id];if(o&&String(o).indexOf('blob:')===0){try{URL.revokeObjectURL(o);}catch(x){}}}
+function imgPut(id,src,cb){
+  /* src: data URL string or Blob. Stored as a Blob; memory only holds a tiny blob: URL. */
+  var blob=null;
+  if(typeof src==='string'){if(src.indexOf('data:')===0){try{blob=dataUrlToBlob(src);}catch(x){blob=null;}}}
+  else blob=src;
+  imgRevoke(id);
+  if(blob)imgCache[id]=URL.createObjectURL(blob);else imgCache[id]=src;
   imgOpenDB(function(err,db){
     if(err||!db){if(cb)cb(err);return;}
     try{
       var tx=db.transaction(['card_images'],'readwrite');
-      tx.objectStore('card_images').put({id:String(id),data:dataUrl});
+      tx.objectStore('card_images').put(blob?{id:String(id),blob:blob}:{id:String(id),data:src});
       tx.oncomplete=function(){if(cb)cb(null);};
       tx.onerror=function(){if(cb)cb(tx.error);};
     }catch(ex){if(cb)cb(ex);}
   });
 }
 function imgDelete(id,cb){
+  imgRevoke(id);
   delete imgCache[id];
   imgOpenDB(function(err,db){
     if(err||!db){if(cb)cb(err);return;}
@@ -845,14 +880,23 @@ function imgDelete(id,cb){
   });
 }
 function imgLoadAll(cb){
+  /* One row at a time (cursor), so the whole deck is never in memory at once. Handles old base64 rows too. */
   imgOpenDB(function(err,db){
     if(err||!db){cb(err);return;}
     try{
       var tx=db.transaction(['card_images'],'readonly');
-      var req=tx.objectStore('card_images').getAll();
+      var req=tx.objectStore('card_images').openCursor();
       req.onsuccess=function(){
-        (req.result||[]).forEach(function(row){if(row&&row.id!=null)imgCache[row.id]=row.data;});
-        cb(null);
+        var cur=req.result;
+        if(!cur){cb(null);return;}
+        var row=cur.value;
+        try{
+          if(row&&row.id!=null){
+            if(row.blob)imgCache[row.id]=URL.createObjectURL(row.blob);
+            else if(typeof row.data==='string')imgCache[row.id]=row.data.indexOf('data:')===0?URL.createObjectURL(dataUrlToBlob(row.data)):row.data;
+          }
+        }catch(x){if(row&&typeof row.data==='string')imgCache[row.id]=row.data;}
+        cur.continue();
       };
       req.onerror=function(){cb(req.error);};
     }catch(ex){cb(ex);}
@@ -1217,54 +1261,190 @@ if(editingIsNew){
 }
 function closeEmod(){G("emod_ov").classList.remove("on");document.body.style.overflow="";editingImgData=null;}
 function closeEmodBg(ev){if(ev.target===G("emod_ov"))closeEmod();}
-function exportData(){
-  function buildAndDownload(images){
-    var s=LS();
-    var payload={
-      version:2,
-      images:images||{},
-      edits:s.edits||{},
-      custom:(s.custom||[]).map(function(card){
-        var x=Object.assign({},card);
-        if(images[x.id])x.img=images[x.id];
-        else if(imgCache[x.id])x.img=imgCache[x.id];
-        return x;
-      })
-    };
-    var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download='mystic_tarot_data.json';
-    a.click();
-    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(x){}},2000);
-    showToast(tx('toast_exported'));
-  }
-  imgOpenDB(function(err,db){
-    if(err||!db||!db.objectStoreNames.contains('card_images')){
-      var images={};Object.keys(imgCache).forEach(function(k){images[k]=imgCache[k];});
-      buildAndDownload(images);return;
-    }
-    try{
-      var tx=db.transaction(['card_images'],'readonly');
-      var req=tx.objectStore('card_images').getAll();
-      req.onsuccess=function(){
-        var images={};
-        (req.result||[]).forEach(function(row){if(row&&row.id!=null)images[row.id]=row.data;});
-        Object.keys(imgCache).forEach(function(k){if(!images[k])images[k]=imgCache[k];});
-        buildAndDownload(images);
-      };
-      req.onerror=function(){
-        var images={};Object.keys(imgCache).forEach(function(k){images[k]=imgCache[k];});
-        buildAndDownload(images);
-      };
-    }catch(ex){
-      var images={};Object.keys(imgCache).forEach(function(k){images[k]=imgCache[k];});
-      buildAndDownload(images);
-    }
+
+/* ===== Deck files: ZIP container (deck.json deflated + images stored as separate binary files) ===== */
+
+/* ===== Localised popup text: translates known system/technical messages when Russian is selected ===== */
+var MT_RULES=[
+ [/^not a deck file$/,'это не файл колоды'],[/^not a Mystic Tarot deck$/,'это не колода Mystic Tarot'],
+ [/^file too large \(zip64 unsupported\)$/,'файл слишком большой (zip64 не поддерживается)'],
+ [/^corrupt directory$/,'повреждён каталог архива'],[/^corrupt entry$/,'повреждена запись архива'],
+ [/^missing (.+)$/,'отсутствует $1'],[/^unsupported compression$/,'неподдерживаемое сжатие'],
+ [/^this browser cannot open compressed deck files; please update it$/,'этот браузер не может открыть сжатые файлы колод; обновите его'],
+ [/^entry too large$/,'запись слишком большая'],[/^checksum mismatch in (.+)$/,'ошибка контрольной суммы в $1 (файл повреждён)'],
+ [/JSON|Unexpected (token|end|character)|is not valid|not valid JSON/i,'файл повреждён или не является резервной копией'],
+ [/^Invalid backup format\.$/,'Неверный формат резервной копии.'],
+ [/^Backup must contain clients and readings arrays\.$/,'Резервная копия должна содержать списки клиентов и раскладов.'],
+ [/^Client (\d+) has an invalid ID or name\.$/,'У клиента $1 неверный ID или имя.'],[/^Duplicate client ID: (.+)$/,'Повторяющийся ID клиента: $1'],
+ [/^Reading (\d+) has invalid required fields\.$/,'У расклада $1 неверные обязательные поля.'],[/^Duplicate reading ID: (.+)$/,'Повторяющийся ID расклада: $1'],
+ [/^Reading (\d+) contains an invalid card entry\.$/,'Расклад $1 содержит неверную запись карты.'],[/^Reading (\d+) has invalid tags\.$/,'У расклада $1 неверные теги.'],
+ [/^Reading (\d+) refers to a client that is not in this backup or the existing journal\.$/,'Расклад $1 ссылается на клиента, которого нет ни в копии, ни в журнале.'],
+ [/^Could not read the selected file\.$/,'Не удалось прочитать выбранный файл.'],
+ [/^Storage error$/,'Ошибка хранилища'],[/^Image error$/,'Ошибка изображения'],
+ [/^Export failed$/,'Не удалось экспортировать'],[/^Import failed$/,'Не удалось импортировать'],
+ [/^This file has no decks\. .*$/,'В этом файле нет колод. Для журнала используйте «Импорт журнала».'],[/^Unknown error$/,'Неизвестная ошибка'],[/^aborted$/,'прервано']
+];
+function mtLoc(m){
+  m=String(m==null?'':m);
+  if(typeof lang==='undefined'||lang!=='ru')return /JSON|Unexpected (token|end|character)|is not valid/i.test(m)?'The file is damaged or is not a valid backup':m;
+  for(var i=0;i<MT_RULES.length;i++){if(MT_RULES[i][0].test(m))return MT_RULES[i][0].source.indexOf('JSON|')===0?MT_RULES[i][1]:m.replace(MT_RULES[i][0],MT_RULES[i][1]);}
+  return m;
+}
+function mtDetail(e,fb){return mtLoc((e&&e.message)||fb);}
+function mtErr(kind,e){var ru=(typeof lang!=='undefined'&&lang==='ru');return(kind==='Export error'?(ru?'Ошибка экспорта':'Export error'):(ru?'Ошибка импорта':'Import error'))+': '+mtDetail(e,'Unknown error');}
+
+var MT_CRC=null;
+function mtCrc(u8){
+  if(!MT_CRC){MT_CRC=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;MT_CRC[n]=c>>>0;}}
+  var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=MT_CRC[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;
+}
+var MT_EXT={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/svg+xml':'svg'};
+var MT_MIME={webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',svg:'image/svg+xml'};
+function mtRows(){
+  return new Promise(function(res){
+    imgOpenDB(function(err,db){
+      var rows=[];
+      if(err||!db||!db.objectStoreNames.contains('card_images')){res(rows);return;}
+      try{
+        var req=db.transaction(['card_images'],'readonly').objectStore('card_images').openCursor();
+        req.onsuccess=function(){var c=req.result;if(!c){res(rows);return;}if(c.value&&c.value.id!=null)rows.push(c.value);c.continue();};
+        req.onerror=function(){res(rows);};
+      }catch(x){res(rows);}
+    });
   });
 }
+async function mtBuildZip(onProgress,extra){
+  var s=LS(),rows=await mtRows(),entries=[],parts=[],offset=0,enc=new TextEncoder();
+  var hasCS=typeof CompressionStream==='function';
+  var DT=(function(){var d=new Date();return{t:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),d:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};})();
+  function add(name,blob,usize,crc,method){
+    var nb=enc.encode(name),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,method,true);
+    h.setUint16(10,DT.t,true);h.setUint16(12,DT.d,true);h.setUint32(14,crc,true);h.setUint32(18,blob.size,true);h.setUint32(22,usize,true);
+    h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+    entries.push({nb:nb,crc:crc,csize:blob.size,usize:usize,method:method,off:offset});
+    parts.push(h.buffer,nb,blob);offset+=30+nb.length+blob.size;
+  }
+  var images={};
+  /* images: already-compressed formats, so stored as-is; one in memory at a time for the checksum */
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i],blob=r.blob||(typeof r.data==='string'&&r.data.indexOf('data:')===0?dataUrlToBlob(r.data):null);
+    if(!blob)continue;
+    var ext=MT_EXT[blob.type]||'bin',path='images/'+String(r.id).replace(/[^A-Za-z0-9_.-]/g,'_')+'.'+ext;
+    var u8=new Uint8Array(await blob.arrayBuffer());
+    images[r.id]=path;add(path,new Blob([u8]),u8.length,mtCrc(u8),0);u8=null;
+    if(onProgress&&i%10===0)onProgress(i+1,rows.length);
+  }
+  var deck={format:'mystic-tarot-deck',version:3,edits:s.edits||{},custom:(s.custom||[]).map(function(c){var x=Object.assign({},c);x.img='';return x;}),images:images};
+  var jb=enc.encode(JSON.stringify(deck)),jcrc=mtCrc(jb),jblob=new Blob([jb]);
+  if(hasCS){
+    var z=await new Response(jblob.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();
+    add('deck.json',z,jb.length,jcrc,8);
+  }else add('deck.json',jblob,jb.length,jcrc,0);
+  if(extra)for(var xi=0;xi<extra.length;xi++){
+    var xb=extra[xi].bytes,xc=mtCrc(xb);
+    if(hasCS){var zz=await new Response(new Blob([xb]).stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();add(extra[xi].name,zz,xb.length,xc,8);}
+    else add(extra[xi].name,new Blob([xb]),xb.length,xc,0);
+  }
+  var cdStart=offset,cdSize=0;
+  entries.forEach(function(e){
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,e.method,true);
+    c.setUint16(12,DT.t,true);c.setUint16(14,DT.d,true);c.setUint32(16,e.crc,true);c.setUint32(20,e.csize,true);c.setUint32(24,e.usize,true);
+    c.setUint16(28,e.nb.length,true);c.setUint32(42,e.off,true);
+    parts.push(c.buffer,e.nb);cdSize+=46+e.nb.length;
+  });
+  var t=new DataView(new ArrayBuffer(22));
+  t.setUint32(0,0x06054b50,true);t.setUint16(8,entries.length,true);t.setUint16(10,entries.length,true);t.setUint32(12,cdSize,true);t.setUint32(16,cdStart,true);
+  parts.push(t.buffer);
+  return new Blob(parts,{type:'application/zip'});
+}
+function exportData(){
+  var n=Object.keys(imgCache).length;
+  if(n>12)showToast(lang==='en'?'Preparing deck file…':'Подготовка файла колоды…');
+  mtBuildZip().then(function(blob){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mystic_tarot_deck.zip';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(x){}},60000);
+    showToast(tx('toast_exported'));
+  }).catch(function(e){showToast(mtErr('Export error',e));});
+}
+async function mtReadZip(file){
+  var size=file.size,tailLen=Math.min(size,65557),tail=new DataView(await file.slice(size-tailLen).arrayBuffer()),p=-1;
+  for(var i=tailLen-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50){p=i;break;}}
+  if(p<0)throw new Error('not a deck file');
+  var count=tail.getUint16(p+10,true),cdSize=tail.getUint32(p+12,true),cdOff=tail.getUint32(p+16,true);
+  if(cdOff===0xFFFFFFFF||count===0xFFFF)throw new Error('file too large (zip64 unsupported)');
+  var cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),dec=new TextDecoder(),map={},o=0;
+  for(var k=0;k<count;k++){
+    if(cd.getUint32(o,true)!==0x02014b50)throw new Error('corrupt directory');
+    var nl=cd.getUint16(o+28,true),xl=cd.getUint16(o+30,true),cl=cd.getUint16(o+32,true);
+    var name=dec.decode(new Uint8Array(cd.buffer,o+46,nl));
+    map[name]={method:cd.getUint16(o+10,true),crc:cd.getUint32(o+16,true),csize:cd.getUint32(o+20,true),usize:cd.getUint32(o+24,true),lho:cd.getUint32(o+42,true)};
+    o+=46+nl+xl+cl;
+  }
+  async function read(name,type){
+    var e=map[name];if(!e)throw new Error('missing '+name);
+    var lh=new DataView(await file.slice(e.lho,e.lho+30).arrayBuffer());
+    if(lh.getUint32(0,true)!==0x04034b50)throw new Error('corrupt entry');
+    var start=e.lho+30+lh.getUint16(26,true)+lh.getUint16(28,true),raw=file.slice(start,start+e.csize);
+    if(e.method===0){
+      var u8=new Uint8Array(await raw.arrayBuffer());
+      if(mtCrc(u8)!==e.crc)throw new Error('checksum mismatch in '+name);
+      return new Blob([u8],{type:type||''});
+    }
+    if(e.method!==8)throw new Error('unsupported compression');
+    if(typeof DecompressionStream!=='function')throw new Error('this browser cannot open compressed deck files; please update it');
+    if(e.usize>50*1024*1024)throw new Error('entry too large');
+    return await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  }
+  return{read:read,has:function(n){return !!map[n];}};
+}
+function mtFinishImport(){
+  ftDeck=ftGetDeck();ftIdx=0;ftFlipped=false;
+  browseRendered=false;custRendered=false;
+  if(G('pn_cust')&&G('pn_cust').classList.contains('on')){renderCustTab();custRendered=true;}
+  if(G('pn_browse')&&G('pn_browse').classList.contains('on')){renderBrowse();browseRendered=true;}
+  showToast(tx('toast_imported'));
+}
+async function mtImportZip(file){
+  var z=await mtReadZip(file);
+  var d=JSON.parse(await(await z.read('deck.json')).text());
+  if(!d||d.format!=='mystic-tarot-deck')throw new Error('not a Mystic Tarot deck');
+  var ids=Object.keys(d.images||{});
+  if(ids.length>12)showToast(lang==='en'?'Importing '+ids.length+' images…':'Импорт изображений: '+ids.length+'…');
+  for(var i=0;i<ids.length;i++){
+    var path=d.images[ids[i]],ext=(path.split('.').pop()||'').toLowerCase();
+    var blob=await z.read(path,MT_MIME[ext]||'image/webp');
+    await new Promise(function(res){imgPut(ids[i],blob,res);});
+  }
+  /* card data is only replaced once every image has loaded and passed its checksum */
+  localStorage.setItem('te',JSON.stringify(d.edits||{}));
+  localStorage.setItem('tc',JSON.stringify((d.custom||[]).map(function(c){var x=Object.assign({},c);x.img='';return x;})));
+  mtFinishImport();
+}
+async function mtImportBundle(file,opts){
+  opts=opts||{deck:true,journal:true};
+  /* one zip can hold a deck, a journal, or both (the "everything" backup) */
+  var z=await mtReadZip(file),hasD=z.has('deck.json'),hasJ=z.has('journal.json');
+  if(!hasD&&!hasJ)throw new Error('not a deck file');
+  if(opts.deck&&!opts.journal&&!hasD)throw new Error('This file has no decks. Use Import Journal for journals.');
+  if(opts.deck&&hasD)await mtImportZip(file);
+  if(opts.journal&&hasJ&&typeof window.mtJnImportText==='function')await window.mtJnImportText(await(await z.read('journal.json')).text());
+}
+function importData(ev){
+  var file=ev.target.files[0];if(!file)return;
+  file.slice(0,4).arrayBuffer().then(function(b){
+    var m=new Uint8Array(b);
+    if(m[0]===0x50&&m[1]===0x4B){ /* zip deck */
+      ev.target.value='';
+      return mtImportBundle(file,{deck:true,journal:false}).catch(function(e){showToast(mtErr('Import error',e));});
+    }
+    importDataLegacy(ev); /* old .json backups still work */
+  }).catch(function(e){showToast(mtErr('Import error',e));});
+}
 
-function importData(ev){var file=ev.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(e){try{var d=JSON.parse(e.target.result);if(!d||typeof d!=='object')throw new Error('Invalid');if(!d.edits)d.edits={};if(!d.custom)d.custom=[];if(!d.images)d.images={};
+function importDataLegacy(ev){var file=ev.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(e){try{var d=JSON.parse(e.target.result);if(!d||typeof d!=='object')throw new Error('Invalid');if(!d.edits)d.edits={};if(!d.custom)d.custom=[];if(!d.images)d.images={};
   localStorage.setItem('te',JSON.stringify(d.edits));
   var customs=(d.custom||[]).map(function(c){var x=Object.assign({},c);if(x.img&&String(x.img).indexOf('data:')===0){d.images[x.id]=x.img;x.img='';}return x;});
   localStorage.setItem('tc',JSON.stringify(customs));
@@ -1282,7 +1462,7 @@ function importData(ev){var file=ev.target.files[0];if(!file)return;var reader=n
     imgPut(id,d.images[id],next);
   }
   if(keys.length)next();else next();
-}catch(x){showToast('Import error: '+x.message);}ev.target.value='';};reader.readAsText(file);}
+}catch(x){showToast(mtErr('Import error',x));}ev.target.value='';};reader.readAsText(file);}
 function resetAll(){
   if(!confirm(lang==='en'?'Reset all customizations? This cannot be undone.':'\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u0432\u0441\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438?'))return;
   /* Text customizations + legacy image key */
@@ -1495,18 +1675,522 @@ imgOpenDB(function(err){
 </script>
 
 <script>
-// Register Service Worker for PWA offline support
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js')
-      .then(function(reg) {
-        console.log('Mystic Tarot SW registered:', reg.scope);
-      })
-      .catch(function(err) {
-        console.log('SW registration failed (offline mode still works):', err);
-      });
+/* Journal upgrades: compressed backups + merge preview + backup reminder, autosave + undo delete, insights + card history.
+   Self-contained and guarded: if anything here fails, the original journal keeps working. */
+(function(){
+try{
+function $(i){return document.getElementById(i);}
+function L(){return (typeof lang!=='undefined'&&lang==='ru')?'ru':'en';}
+var S={
+en:{im_btn:'📥 Import options…',im_title:'Import',im_absent:'not in this file',im_note:'Decks replace your current custom cards and edits. The journal is merged; nothing is deleted.',ex_btn:'📦 Export options…',ex_title:'Export',ex_decks:'Card decks and custom images',ex_journal:'Journal (clients and readings)',ex_deckinfo:'{c} custom cards, {i} images',ex_jinfo:'{r} readings, {c} clients',ex_hint:'Choose one or both. Both go into a single file; one makes a separate file.',ex_empty:'nothing yet',prep:'Preparing full backup…',bk_never:'No backup yet. Your journal lives only on this device.',bk_last:'Last backup: {when}. Changed since: {n}.',bk_btn:'Back up now',today:'today',yday:'yesterday',dago:'{d} days ago',
+ imp_title:'Import journal',imp_nr:'New readings',imp_ur:'Updated (backup is newer)',imp_sr:'Already up to date',imp_nc:'New clients',imp_note:'Nothing on this device is deleted. Existing clients are kept as they are.',imp_ok:'Merge',cancel:'Cancel',
+ deleted:'Reading deleted.',undo:'Undo',restored:'Reading restored.',saved:'Saved',unsaved:'Unsaved changes…',save_err:'Could not save',
+ not_journal:'This is a card deck file. Import it from the Customize tab.',
+ st_btn:'📊 Insights',st_title:'Journal Insights',st_back:'← Back to Journal',all_clients:'All clients',empty:'No readings yet. Save a reading to see insights.',
+ t_readings:'Readings',t_cards:'Cards drawn',t_clients:'Clients',t_rev:'Reversed',
+ s_top:'Most drawn cards',s_arc:'Arcana',s_suit:'Suits',s_month:'Readings per month',s_spread:'Spreads used',s_tags:'Top tags',s_hist:'Card history',
+ major:'Major Arcana',minor:'Minor Arcana',custom:'Custom',choose:'Choose a card…',nohist:'No readings with this card yet.',times:'{n}×',rd:'{n} reading(s)',hint:'Tap a card to see its history'},
+ru:{im_btn:'📥 Параметры импорта…',im_title:'Импорт',im_absent:'нет в этом файле',im_note:'Колоды заменяют ваши текущие свои карты и правки. Журнал объединяется, ничего не удаляется.',ex_btn:'📦 Параметры экспорта…',ex_title:'Экспорт',ex_decks:'Колоды и свои изображения',ex_journal:'Журнал (клиенты и расклады)',ex_deckinfo:'своих карт: {c}, изображений: {i}',ex_jinfo:'раскладов: {r}, клиентов: {c}',ex_hint:'Выберите одно или оба. Оба попадут в один файл, одно — в отдельный файл.',ex_empty:'пока пусто',prep:'Подготовка полной копии…',bk_never:'Резервной копии ещё нет. Журнал хранится только на этом устройстве.',bk_last:'Последняя копия: {when}. Изменений с тех пор: {n}.',bk_btn:'Сделать копию',today:'сегодня',yday:'вчера',dago:'{d} дн. назад',
+ imp_title:'Импорт журнала',imp_nr:'Новые расклады',imp_ur:'Обновлены (копия новее)',imp_sr:'Уже актуальны',imp_nc:'Новые клиенты',imp_note:'Ничего на этом устройстве не удаляется. Существующие клиенты остаются без изменений.',imp_ok:'Объединить',cancel:'Отмена',
+ deleted:'Расклад удалён.',undo:'Отменить',restored:'Расклад восстановлен.',saved:'Сохранено',unsaved:'Есть несохранённые изменения…',save_err:'Не удалось сохранить',
+ not_journal:'Это файл колоды. Импортируйте его во вкладке «Настройка».',
+ st_btn:'📊 Статистика',st_title:'Статистика журнала',st_back:'← Назад в журнал',all_clients:'Все клиенты',empty:'Раскладов пока нет. Сохраните расклад, чтобы увидеть статистику.',
+ t_readings:'Расклады',t_cards:'Вытянуто карт',t_clients:'Клиенты',t_rev:'Перевёрнутых',
+ s_top:'Чаще всего выпадали',s_arc:'Арканы',s_suit:'Масти',s_month:'Расклады по месяцам',s_spread:'Использованные расклады',s_tags:'Популярные теги',s_hist:'История карты',
+ major:'Старшие арканы',minor:'Младшие арканы',custom:'Свои карты',choose:'Выберите карту…',nohist:'С этой картой раскладов пока нет.',times:'{n}×',rd:'Раскладов: {n}',hint:'Нажмите на карту, чтобы увидеть её историю'}};
+function t(k,a){var s=(S[L()][k]!==undefined?S[L()][k]:S.en[k]);if(a)for(var x in a)s=s.split('{'+x+'}').join(a[x]);return s;}
+function T0(f){try{f();}catch(x){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function init(){return new Promise(function(res,rej){jnInitDB(function(err){err?rej(err):res();});});}
+function all(store){return new Promise(function(res){jnGetAll(store,function(err,rows){res(rows||[]);});});}
+function ts(o){return Date.parse(o&&(o.lastEdited||o.updated||o.date))||0;}
+function cname(c){return L()==='ru'?(c.name_ru||c.name||''):(c.name||c.name_ru||'');}
+function ckey(c){return String(c.id!=null?c.id:c.name);}
+
+/* ---------- styles ---------- */
+var st=document.createElement('style');st.textContent=
+'.mt-backup{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.85rem;color:var(--dm);font-style:italic;border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:8px 12px;margin-bottom:14px;}'+
+'.mt-backup.warn{border-color:var(--red);color:var(--tx);}'+
+'.mt-saved{font-size:.78rem;color:var(--dm);font-style:italic;min-height:1.2em;margin:-6px 0 12px;}'+
+'.mt-bar{display:grid;grid-template-columns:minmax(90px,36%) 1fr 36px;gap:8px;align-items:center;margin:5px 0;font-size:.85rem;}'+
+'.mt-bar .t{height:10px;background:rgba(13,8,32,.6);border-radius:6px;overflow:hidden;}.mt-bar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));}'+
+'.mt-bar .n{text-align:right;color:var(--gold);}.mt-bar.click{cursor:pointer;}.mt-bar.click:hover .l{color:var(--gold);}'+
+'.mt-hrow{border:1px solid rgba(201,168,76,.18);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:.88rem;}.mt-hrow:hover{border-color:var(--gold);}'+
+'.mt-hrow small{display:block;color:var(--dm);font-style:italic;}.jn-card-detail{cursor:pointer;}.mt-hint{font-size:.75rem;color:var(--dm);font-style:italic;margin:2px 0 10px;}';
+document.head.appendChild(st);
+
+/* ---------- themed dialog ---------- */
+function dialog(o){return new Promise(function(res){
+  var ov=document.createElement('div');ov.className='jn-modal-ov on';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML="<div class='jn-modal'><div class='jn-modal-hdr'><div class='jn-modal-title'>"+esc(o.title)+"</div></div><div class='jn-modal-body'>"+o.html+"<div class='jn-modal-footer'><button class='btn-sm btn-danger' data-r='0'>"+esc(o.cancel)+"</button><button class='btn-sm btn-success' data-r='1'>"+esc(o.ok)+"</button></div></div></div>";
+  function done(v){var r=(v&&o.collect)?o.collect(ov):v;document.removeEventListener('keydown',kd);ov.remove();res(r);}
+  function kd(e){if(e.key==='Escape')done(false);}
+  ov.addEventListener('click',function(e){var r=e.target.getAttribute&&e.target.getAttribute('data-r');if(r==='1')done(true);else if(r==='0'||e.target===ov)done(false);});
+  document.addEventListener('keydown',kd);document.body.appendChild(ov);if(o.onOpen)o.onOpen(ov);var b=ov.querySelector('[data-r="1"]');if(b&&!b.disabled)b.focus();});}
+function undoPill(mk,lk,fn){
+  var o=$('mt_undo');if(o)o.remove();
+  var d=document.createElement('div');d.id='mt_undo';d.className='mt-pill';d.setAttribute('role','status');
+  var s=document.createElement('span');s.setAttribute('data-en',S.en[mk]);s.setAttribute('data-ru',S.ru[mk]);s.textContent=t(mk);d.appendChild(s);
+  var b=document.createElement('button');b.setAttribute('data-en',S.en[lk]);b.setAttribute('data-ru',S.ru[lk]);b.textContent=t(lk);b.onclick=function(){d.remove();fn();};d.appendChild(b);
+  document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove();},8000);}
+
+/* ---------- compressed backup ---------- */
+async function zipWrite(files){
+  var enc=new TextEncoder(),parts=[],entries=[],off=0,d=new Date();
+  var DT={t:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),d:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};
+  for(var i=0;i<files.length;i++){
+    var f=files[i],crc=mtCrc(f.bytes),method=0,blob;
+    if(f.deflate&&typeof CompressionStream==='function'){blob=await new Response(new Blob([f.bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();method=8;}
+    else blob=new Blob([f.bytes]);
+    var nb=enc.encode(f.name),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,method,true);h.setUint16(10,DT.t,true);h.setUint16(12,DT.d,true);
+    h.setUint32(14,crc,true);h.setUint32(18,blob.size,true);h.setUint32(22,f.bytes.length,true);h.setUint16(26,nb.length,true);
+    entries.push({nb:nb,crc:crc,cs:blob.size,us:f.bytes.length,m:method,off:off});parts.push(h.buffer,nb,blob);off+=30+nb.length+blob.size;
+  }
+  var cdStart=off,cdSize=0;
+  entries.forEach(function(e){var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,e.m,true);c.setUint16(12,DT.t,true);c.setUint16(14,DT.d,true);
+    c.setUint32(16,e.crc,true);c.setUint32(20,e.cs,true);c.setUint32(24,e.us,true);c.setUint16(28,e.nb.length,true);c.setUint32(42,e.off,true);parts.push(c.buffer,e.nb);cdSize+=46+e.nb.length;});
+  var q=new DataView(new ArrayBuffer(22));q.setUint32(0,0x06054b50,true);q.setUint16(8,entries.length,true);q.setUint16(10,entries.length,true);q.setUint32(12,cdSize,true);q.setUint32(16,cdStart,true);parts.push(q.buffer);
+  return new Blob(parts,{type:'application/zip'});
+}
+jnExport=async function(){
+  try{
+    await init();var clients=await all('clients'),readings=await all('readings'),now=new Date().toISOString();
+    var data={format:'mystic-tarot-journal',version:2,exportDate:now,clients:clients,readings:readings};
+    var blob=await zipWrite([{name:'journal.json',bytes:new TextEncoder().encode(JSON.stringify(data)),deflate:true}]);
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tarot-journal-backup.zip';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(x){}},60000);
+    try{localStorage.setItem('mt_jn_backup',now);}catch(x){}
+    jnToast(tx('jn_exported'));refreshBackup();
+  }catch(e){jnShowError(tx('jn_err_import').replace('{msg}',mtDetail(e,'Export failed')));}
+};
+function validate(data){
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid backup format.');
+  if(!Array.isArray(data.clients)||!Array.isArray(data.readings))throw new Error('Backup must contain clients and readings arrays.');
+  var ci={};data.clients.forEach(function(c,i){
+    if(!c||typeof c!=='object'||(typeof c.id!=='string'&&typeof c.id!=='number')||String(c.id).trim()===''||typeof c.name!=='string'||!c.name.trim())throw new Error('Client '+(i+1)+' has an invalid ID or name.');
+    if(ci[String(c.id)])throw new Error('Duplicate client ID: '+c.id);ci[String(c.id)]=1;});
+  var ri={};data.readings.forEach(function(r,i){
+    if(!r||typeof r!=='object'||(typeof r.id!=='string'&&typeof r.id!=='number')||String(r.id).trim()===''||(typeof r.clientId!=='string'&&typeof r.clientId!=='number')||String(r.clientId).trim()===''||typeof r.date!=='string'||!isFinite(Date.parse(r.date))||!Array.isArray(r.cards))throw new Error('Reading '+(i+1)+' has invalid required fields.');
+    if(ri[String(r.id)])throw new Error('Duplicate reading ID: '+r.id);ri[String(r.id)]=1;
+    if(r.cards.some(function(c){return !c||typeof c!=='object'||Array.isArray(c);}))throw new Error('Reading '+(i+1)+' contains an invalid card entry.');
+    if(r.tags!=null&&(!Array.isArray(r.tags)||r.tags.some(function(x){return typeof x!=='string';})))throw new Error('Reading '+(i+1)+' has invalid tags.');});
+  return ci;
+}
+async function runImport(text){
+    var data=JSON.parse(text),ci=validate(data);
+    await init();
+    var exC=await all('clients'),exR=await all('readings'),cMap={},rMap={};
+    exC.forEach(function(c){cMap[String(c.id)]=c;});exR.forEach(function(r){rMap[String(r.id)]=r;});
+    var newC=data.clients.filter(function(c){return !cMap[String(c.id)];}),newR=[],updR=[],same=0;
+    data.readings.forEach(function(r){var e=rMap[String(r.id)];if(!e)newR.push(r);else if(ts(r)>ts(e))updR.push(r);else same++;});
+    for(var k=0;k<data.readings.length;k++){var cid=String(data.readings[k].clientId);if(!ci[cid]&&!cMap[cid])throw new Error('Reading '+(k+1)+' refers to a client that is not in this backup or the existing journal.');}
+    if(!newC.length&&!newR.length&&!updR.length){jnToast(tx('jn_nothing'));return;}
+    var row=function(k2,n){return "<div class='mt-bar' style='grid-template-columns:1fr 40px'><div class='l'>"+esc(t(k2))+"</div><div class='n'>"+n+"</div></div>";};
+    var ok=await dialog({title:t('imp_title'),ok:t('imp_ok'),cancel:t('cancel'),html:row('imp_nr',newR.length)+row('imp_ur',updR.length)+row('imp_sr',same)+row('imp_nc',newC.length)+"<p class='mt-hint' style='margin-top:12px'>"+esc(t('imp_note'))+"</p>"});
+    if(!ok)return;
+    await new Promise(function(res,rej){var tr;try{tr=jnDb.transaction(['clients','readings'],'readwrite');newC.forEach(function(c){tr.objectStore('clients').put(c);});newR.concat(updR).forEach(function(r){tr.objectStore('readings').put(r);});}catch(w){rej(w);return;}tr.oncomplete=res;tr.onerror=function(){rej(tr.error);};tr.onabort=function(){rej(tr.error||new Error('aborted'));};});
+    jnToast(tx('jn_imported').replace('{c}',newC.length).replace('{r}',newR.length+updR.length));jnShowDash();
+}
+window.mtJnImportText=async function(text){try{await runImport(text);}catch(e){jnShowError(tx('jn_err_import').replace('{msg}',mtDetail(e,'Import failed')));}};
+jnImport=async function(ev){
+  var input=ev&&ev.target,file=input&&input.files&&input.files[0];if(!file)return;
+  try{
+    var head=new Uint8Array(await file.slice(0,4).arrayBuffer()),text;
+    if(head[0]===0x50&&head[1]===0x4B){var z=await mtReadZip(file);if(!z.has('journal.json')){throw new Error(z.has('deck.json')?t('not_journal'):'missing journal.json');}text=await(await z.read('journal.json')).text();}
+    else text=await file.text();
+    await runImport(text);
+  }catch(e){jnShowError(tx('jn_err_import').replace('{msg}',mtDetail(e,'Import failed')));}
+  finally{if(input)input.value='';}
+};
+async function exportBoth(){
+  try{
+    showToast(t('prep'));
+    var extra=[],now=new Date().toISOString();
+    try{await init();var cl=await all('clients'),rs=await all('readings');
+      if(cl.length||rs.length)extra.push({name:'journal.json',bytes:new TextEncoder().encode(JSON.stringify({format:'mystic-tarot-journal',version:2,exportDate:now,clients:cl,readings:rs}))});}catch(x){}
+    var blob=await mtBuildZip(null,extra);
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mystic-tarot-full-backup.zip';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(x){}},60000);
+    if(extra.length){try{localStorage.setItem('mt_jn_backup',now);}catch(x){}refreshBackup();}
+    showToast(tx('toast_exported'));
+  }catch(e){showToast(mtErr('Export error',e));}
+}
+window.mtExportAll=async function(){
+  var nC=0,nI=Object.keys(imgCache).length,nR=0,nCl=0;
+  try{nC=(LS().custom||[]).length;}catch(x){}
+  try{await init();nR=(await all('readings')).length;nCl=(await all('clients')).length;}catch(x){}
+  var row=function(id,k,info,dis){return "<label style='display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer'><input type='checkbox' id='"+id+"' "+(dis?'disabled':'checked')+" style='margin-top:4px;width:20px;height:20px;flex:none'><span>"+esc(t(k))+"<small style='display:block;color:var(--dm);font-style:italic'>"+esc(info)+"</small></span></label>";};
+  var pick=await dialog({title:t('ex_title'),ok:t('ex_title'),cancel:t('cancel'),
+    html:row('mt_ex_d','ex_decks',t('ex_deckinfo',{c:nC,i:nI}),false)+row('mt_ex_j','ex_journal',(nR||nCl)?t('ex_jinfo',{r:nR,c:nCl}):t('ex_empty'),!(nR||nCl))+"<p class='mt-hint'>"+esc(t('ex_hint'))+"</p>",
+    onOpen:function(ov){var ok=ov.querySelector('[data-r="1"]'),d=ov.querySelector('#mt_ex_d'),j=ov.querySelector('#mt_ex_j');function sync(){ok.disabled=!(d.checked||j.checked);ok.style.opacity=ok.disabled?.5:1;}d.onchange=sync;j.onchange=sync;sync();},
+    collect:function(ov){return{d:ov.querySelector('#mt_ex_d').checked,j:ov.querySelector('#mt_ex_j').checked};}});
+  if(!pick)return;
+  if(pick.d&&pick.j)exportBoth();else if(pick.d)exportData();else if(pick.j)jnExport();
+};
+async function inspectFile(file){
+  var head=new Uint8Array(await file.slice(0,4).arrayBuffer()),info={deck:null,journal:null,zip:false,jtext:null};
+  if(head[0]===0x50&&head[1]===0x4B){
+    info.zip=true;var z=await mtReadZip(file);
+    if(z.has('deck.json')){var d=JSON.parse(await(await z.read('deck.json')).text());if(d&&d.format==='mystic-tarot-deck')info.deck={c:(d.custom||[]).length,i:Object.keys(d.images||{}).length};}
+    if(z.has('journal.json')){info.jtext=await(await z.read('journal.json')).text();var j=JSON.parse(info.jtext);info.journal={r:(j.readings||[]).length,c:(j.clients||[]).length};}
+  }else{
+    var text=await file.text(),o=JSON.parse(text);
+    if(o&&Array.isArray(o.clients)&&Array.isArray(o.readings)){info.jtext=text;info.journal={r:o.readings.length,c:o.clients.length};}
+    else if(o&&(o.custom||o.edits||o.images))info.deck={c:(o.custom||[]).length,i:Object.keys(o.images||{}).length};
+  }
+  if(!info.deck&&!info.journal)throw new Error('not a deck file');
+  return info;
+}
+window.mtImportChoose=async function(ev){
+  var input=ev&&ev.target,file=input&&input.files&&input.files[0];if(!file)return;
+  try{
+    var info=await inspectFile(file);
+    var row=function(id,k,txt,dis){return "<label style='display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer'><input type='checkbox' id='"+id+"' "+(dis?'disabled':'checked')+" style='margin-top:4px;width:20px;height:20px;flex:none'><span>"+esc(t(k))+"<small style='display:block;color:var(--dm);font-style:italic'>"+esc(txt)+"</small></span></label>";};
+    var pick=await dialog({title:t('im_title'),ok:t('im_title'),cancel:t('cancel'),
+      html:row('mt_im_d','ex_decks',info.deck?t('ex_deckinfo',{c:info.deck.c,i:info.deck.i}):t('im_absent'),!info.deck)+row('mt_im_j','ex_journal',info.journal?t('ex_jinfo',{r:info.journal.r,c:info.journal.c}):t('im_absent'),!info.journal)+"<p class='mt-hint'>"+esc(t('im_note'))+"</p>",
+      onOpen:function(ov){var ok=ov.querySelector('[data-r="1"]'),d=ov.querySelector('#mt_im_d'),j=ov.querySelector('#mt_im_j');function sync(){ok.disabled=!(d.checked||j.checked);ok.style.opacity=ok.disabled?.5:1;}d.onchange=sync;j.onchange=sync;sync();},
+      collect:function(ov){return{d:ov.querySelector('#mt_im_d').checked,j:ov.querySelector('#mt_im_j').checked};}});
+    if(!pick)return;
+    if(pick.d&&info.deck){if(info.zip)await mtImportZip(file);else importDataLegacy({target:{files:[file],value:''}});}
+    if(pick.j&&info.jtext!=null)await runImport(info.jtext);
+  }catch(e){showToast(mtErr('Import error',e));}
+  finally{if(input)input.value='';}
+};
+var impIn=document.createElement('input');impIn.type='file';impIn.id='mt_imp_file';impIn.accept='.zip,.json,application/zip,application/json';impIn.style.display='none';impIn.onchange=function(ev){mtImportChoose(ev);};document.body.appendChild(impIn);
+function impBtn(id){var b=document.createElement('button');b.className='btn-sm';b.id=id;b.setAttribute('data-en',S.en.im_btn);b.setAttribute('data-ru',S.ru.im_btn);b.textContent=t('im_btn');b.onclick=function(){impIn.click();};return b;}
+function allBtn(cls){var b=document.createElement('button');b.className=cls;b.setAttribute('data-en',S.en.ex_btn);b.setAttribute('data-ru',S.ru.ex_btn);b.textContent=t('ex_btn');b.onclick=function(){mtExportAll();};return b;}
+T0(function(){var r=document.querySelector('#pn_cust .manage-row'),rb=$('T_cust_reset');if(r&&rb){var b=allBtn('btn-sm');b.id='mt_all_c';r.insertBefore(b,rb);r.insertBefore(impBtn('mt_imp_c'),rb);}});
+var jim=$('jn_import_file');if(jim)jim.accept='.zip,.json,application/zip,application/json';
+
+/* ---------- backup reminder ---------- */
+var rbT=null;
+function soon(){clearTimeout(rbT);rbT=setTimeout(refreshBackup,300);}
+async function refreshBackup(){
+  try{
+    var host=$('jnp_dash');if(!host)return;var bx=host.querySelector('.bx'),box=$('mt_jn_backup');
+    if(!box){box=document.createElement('div');box.id='mt_jn_backup';bx.insertBefore(box,bx.children[1]||null);}
+    var last=null;try{last=localStorage.getItem('mt_jn_backup');}catch(x){}
+    var rs=await all('readings');
+    if(!rs.length&&!last){box.style.display='none';return;}
+    box.style.display='';var lt=last?Date.parse(last):0,since=rs.filter(function(r){return ts(r)>lt;}).length,days=last?Math.floor((Date.now()-lt)/864e5):0;
+    var warn=!last||days>=30||since>=10;
+    var when=days<=0?t('today'):days===1?t('yday'):t('dago',{d:days});
+    box.className='mt-backup'+(warn?' warn':'');
+    box.innerHTML='<span>'+esc(last?t('bk_last',{when:when,n:since}):t('bk_never'))+'</span><button class="btn-sm" onclick="jnExport()">'+esc(t('bk_btn'))+'</button>';
+  }catch(x){}
+}
+var _put=jnPut;jnPut=function(s,o,cb){return _put(s,o,function(err){if(cb)cb(err);if(!err)soon();});};
+var _del=jnDel;jnDel=function(s,i,cb){return _del(s,i,function(err){if(cb)cb(err);if(!err)soon();});};
+var _sd=jnShowDash;
+
+/* ---------- autosave notes/tags ---------- */
+var dirty=false,tm=null;
+function mark(m){var el=$('mt_jn_saved');if(el)el.textContent=m;}
+function flush(){
+  if(!dirty)return;var id=$('jn_detail_id').value;dirty=false;clearTimeout(tm);if(!id)return;
+  var notes=$('jn_detail_notes').value,tags=$('jn_detail_tags').value.split(',').map(function(x){return x.trim();}).filter(Boolean);
+  jnGet('readings',id,function(err,r){
+    if(err||!r)return;
+    if((r.journalNotes||'')===notes&&JSON.stringify(r.tags||[])===JSON.stringify(tags)){mark(t('saved'));return;}
+    r.journalNotes=notes;r.tags=tags;r.lastEdited=new Date().toISOString();
+    jnPut('readings',r,function(e2){mark(e2?t('save_err'):t('saved')+' ✓ '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));});});
+}
+(function(){
+  var hdr=document.querySelector('#jnp_detail .jn-detail-header');
+  if(hdr&&!$('mt_jn_saved')){var s=document.createElement('div');s.id='mt_jn_saved';s.className='mt-saved';s.setAttribute('aria-live','polite');hdr.parentNode.insertBefore(s,hdr.nextSibling);}
+  ['jn_detail_notes','jn_detail_tags'].forEach(function(id){var el=$(id);if(el)el.addEventListener('input',function(){dirty=true;mark(t('unsaved'));clearTimeout(tm);tm=setTimeout(flush,1200);});});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
+  window.addEventListener('pagehide',flush);
+})();
+var _od=jnOpenDetail;jnOpenDetail=function(){flush();mark('');return _od.apply(this,arguments);};
+jnShowDash=function(){flush();var r=_sd.apply(this,arguments);soon();return r;};
+jnOnTabOpen=function(){jnInitDB(function(err){if(err)return;jnShowDash();});};
+
+/* ---------- undo delete ---------- */
+jnDeleteReading=function(){
+  var id=$('jn_detail_id').value;if(!id)return;dirty=false;clearTimeout(tm);
+  jnGet('readings',id,function(err,r){
+    if(err||!r)return;
+    jnDel('readings',id,function(e2){
+      if(e2){jnShowError(tx('jn_err_delete'));return;}
+      jnShowDash();
+      undoPill('deleted','undo',function(){jnPut('readings',r,function(e3){if(e3){jnShowError(tx('jn_err_delete'));return;}jnToast(t('restored'));jnShowDash();});});
+    });});
+};
+
+/* ---------- insights + card history ---------- */
+var pn=$('pn_journal');
+if(pn&&!$('jnp_stats')){var sp=document.createElement('div');sp.className='jn-page';sp.id='jnp_stats';sp.innerHTML='<div class="bx"><button class="jn-back" id="mt_st_back"></button><div class="jn-detail-title" id="mt_st_title" style="margin-bottom:12px"></div><div class="jn-filter-sw" style="margin-bottom:14px"><select class="jn-filter" id="mt_st_client"></select></div><div id="mt_st_body"></div></div>';pn.appendChild(sp);}
+var _sp=jnShowPage;jnShowPage=function(id){var s=$('jnp_stats');if(s)s.classList.remove('on');return _sp(id);};
+var btnRow=$('jn_btn_export')&&$('jn_btn_export').parentNode;
+if(btnRow&&!$('mt_jn_btn_stats')){var sb=document.createElement('button');sb.className='btn-sm';sb.id='mt_jn_btn_stats';sb.onclick=function(){openStats();};btnRow.insertBefore(sb,btnRow.firstChild);}
+$('mt_st_back').onclick=function(){jnShowDash();};
+T0(function(){var br=$('jn_btn_export')&&$('jn_btn_export').parentNode;if(br){var b=allBtn('btn-sm');b.id='mt_all_j';br.insertBefore(b,$('jn_btn_export').nextSibling);var ji=$('jn_btn_import');br.insertBefore(impBtn('mt_imp_j'),ji?ji.nextSibling:null);}});
+var stClients=[],stReadings=[],stSel='';
+function bar(label,n,max,key){return "<div class='mt-bar"+(key!=null?" click' data-card='"+esc(key):"")+"'><div class='l'>"+esc(label)+"</div><div class='t'><i style='width:"+(max?Math.max(3,Math.round(n/max*100)):0)+"%'></i></div><div class='n'>"+n+"</div></div>";}
+function bars(map,labeler,limit){var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a];}).slice(0,limit||99),mx=ks.length?map[ks[0]]:0;return ks.map(function(k){return bar(labeler?labeler(k):k,map[k],mx);}).join('');}
+function section(title,html){return html?"<div class='jn-section'><div class='jn-section-label'>"+esc(title)+"</div>"+html+"</div>":'';}
+function renderStats(){
+  var cid=$('mt_st_client').value,rs=stReadings.filter(function(r){return !cid||String(r.clientId)===cid;}),body=$('mt_st_body');
+  if(!rs.length){body.innerHTML="<div class='jn-empty'><div class='jn-es'>📊</div><p>"+esc(t('empty'))+"</p></div>";return;}
+  var total=0,rev=0,cards={},names={},arc={major:0,minor:0,custom:0},suits={},months={},spreads={},tags={};
+  rs.forEach(function(r){
+    var d=new Date(r.date),mk=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);months[mk]=(months[mk]||0)+1;
+    spreads[r.spreadType||'custom']=(spreads[r.spreadType||'custom']||0)+1;(r.tags||[]).forEach(function(g){tags[g]=(tags[g]||0)+1;});
+    (r.cards||[]).forEach(function(c){total++;if(c.reversed)rev++;var k=ckey(c);cards[k]=(cards[k]||0)+1;names[k]=c;
+      if(String(c.id).indexOf('cc_')===0||c.arcana==='Custom')arc.custom++;else if(c.arcana==='Major')arc.major++;else{arc.minor++;if(c.suit)suits[c.suit]=(suits[c.suit]||0)+1;}});});
+  var tile=function(n,l){return "<div class='jn-stat'><div class='jn-stat-num'>"+n+"</div><div class='jn-stat-lbl'>"+esc(t(l))+"</div></div>";};
+  var clientsN=cid?1:new Set(rs.map(function(r){return String(r.clientId);})).size;
+  var topKeys=Object.keys(cards).sort(function(a,b){return cards[b]-cards[a];}).slice(0,10),mx=topKeys.length?cards[topKeys[0]]:0;
+  var mk=Object.keys(months).sort().slice(-12),mmax=Math.max.apply(null,mk.map(function(k){return months[k];}));
+  var mon=mk.map(function(k){var p=k.split('-'),lab=new Date(+p[0],+p[1]-1,1).toLocaleDateString(L()==='ru'?'ru-RU':'en-US',{month:'short',year:'numeric'});return bar(lab,months[k],mmax);}).join('');
+  var arcH=['major','minor','custom'].filter(function(k){return arc[k];}).map(function(k){return bar(t(k),arc[k],Math.max(arc.major,arc.minor,arc.custom));}).join('');
+  var keys=Object.keys(names).sort(function(a,b){return cname(names[a]).localeCompare(cname(names[b]));});
+  body.innerHTML="<div class='jn-stats'>"+tile(rs.length,'t_readings')+tile(total,'t_cards')+tile(clientsN,'t_clients')+tile(Math.round(rev/Math.max(1,total)*100)+'%','t_rev')+"</div>"+
+   section(t('s_top'),"<div class='mt-hint'>"+esc(t('hint'))+"</div>"+topKeys.map(function(k){return bar(cname(names[k]),cards[k],mx,k);}).join(''))+
+   section(t('s_arc'),arcH)+section(t('s_suit'),bars(suits))+section(t('s_month'),mon)+
+   section(t('s_spread'),bars(spreads,function(k){try{return jnSpreadLabel(k);}catch(x){return k;}}))+section(t('s_tags'),bars(tags,null,10))+
+   section(t('s_hist'),"<div class='sw'><select id='mt_hist_sel'><option value=''>"+esc(t('choose'))+"</option>"+keys.map(function(k){return "<option value='"+esc(k)+"'"+(k===stSel?' selected':'')+">"+esc(cname(names[k]))+" ("+cards[k]+")</option>";}).join('')+"</select></div><div id='mt_hist_out'></div>");
+  $('mt_hist_sel').onchange=function(){stSel=this.value;renderHist();};renderHist();
+}
+function renderHist(){
+  var out=$('mt_hist_out');if(!out)return;if(!stSel){out.innerHTML='';return;}
+  var cid=$('mt_st_client').value,hits=[];
+  stReadings.forEach(function(r){if(cid&&String(r.clientId)!==cid)return;(r.cards||[]).forEach(function(c,i){if(ckey(c)===stSel)hits.push({r:r,c:c,i:i});});});
+  hits.sort(function(a,b){return Date.parse(b.r.date)-Date.parse(a.r.date);});
+  if(!hits.length){out.innerHTML="<p class='mt-hint'>"+esc(t('nohist'))+"</p>";return;}
+  var cn={};stClients.forEach(function(c){cn[String(c.id)]=c.name;});
+  out.innerHTML="<p class='mt-hint'>"+esc(t('rd',{n:hits.length}))+"</p>"+hits.map(function(h){
+    var d=new Date(h.r.date).toLocaleDateString(L()==='ru'?'ru-RU':'en-US',{year:'numeric',month:'short',day:'numeric'});
+    var pos='';try{pos=h.c.position?jnLocalizedPosition(h.c,h.i,h.r.spreadType):'';}catch(x){pos=h.c.position||'';}
+    var q=(h.r.question||'').slice(0,70);
+    return "<div class='mt-hrow' tabindex='0' role='button' data-open='"+esc(h.r.id)+"'>"+esc(d)+(cn[String(h.r.clientId)]?" · "+esc(cn[String(h.r.clientId)]):'')+(pos?" · "+esc(pos):'')+(h.c.reversed?" · ↓":'')+(q?"<small>"+esc(q)+"</small>":'')+"</div>";}).join('');
+}
+async function openStats(sel){
+  try{
+    await init();stClients=await all('clients');stReadings=await all('readings');stSel=sel||'';
+    var s=$('mt_st_client');s.innerHTML="<option value=''>"+esc(t('all_clients'))+"</option>"+stClients.sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(c){return "<option value='"+esc(c.id)+"'>"+esc(c.name)+"</option>";}).join('');
+    s.onchange=renderStats;$('mt_st_title').textContent=t('st_title');$('mt_st_back').textContent=t('st_back');
+    _sp('jnp_stats');renderStats();
+  }catch(e){}
+}
+$('mt_st_body').addEventListener('click',function(e){
+  var op=e.target.closest&&e.target.closest('[data-open]');if(op){jnOpenDetail(op.getAttribute('data-open'));return;}
+  var cd=e.target.closest&&e.target.closest('[data-card]');if(cd){stSel=cd.getAttribute('data-card');var sel=$('mt_hist_sel');if(sel){sel.value=stSel;renderHist();var o=$('mt_hist_out');if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+});
+$('mt_st_body').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var op=e.target.closest&&e.target.closest('[data-open]');if(op){e.preventDefault();jnOpenDetail(op.getAttribute('data-open'));}}});
+/* from a reading's card grid: tap a card to see its history */
+var grid=$('jn_detail_cards');
+if(grid)grid.addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest('.jn-card-detail');if(!el)return;var idx=[].indexOf.call(grid.children,el),id=$('jn_detail_id').value;
+  jnGet('readings',id,function(err,r){if(err||!r||!r.cards[idx])return;openStats(ckey(r.cards[idx]));});
+});
+function relabel(){mark('');var b=$('mt_jn_btn_stats');if(b)b.textContent=t('st_btn');var p=$('jnp_stats');if(p&&p.classList.contains('on')){$('mt_st_title').textContent=t('st_title');$('mt_st_back').textContent=t('st_back');renderStats();}refreshBackup();}
+relabel();
+var _al=applyLang;applyLang=function(){var r=_al.apply(this,arguments);try{relabel();}catch(x){}return r;};
+}catch(err){try{console.warn('journal upgrades disabled:',err);}catch(x){}}
+})();
+</script>
+
+<script>
+/* Share a reading as an image (reading tab + saved journal readings). Guarded: cannot affect the rest of the app. */
+(function(){try{
+function $(i){return document.getElementById(i);}
+function ru(){return typeof lang!=='undefined'&&lang==='ru';}
+function say(a,b){return ru()?b:a;}
+var W=1080,PAD=48,GAP=24,GOLD='#c9a84c',GL='#e8d48b',DIM='#9a8fa8',TX='#e8e0f0',RED='#e07a7a',SERIF='Georgia,"Times New Roman",serif',CIN='Cinzel,Georgia,serif';
+function loadImg(src){return new Promise(function(res){if(!src){res(null);return;}var im=new Image(),done=false;if(/^https?:/i.test(src))im.crossOrigin='anonymous';
+  function fin(v){if(!done){done=true;res(v);}}im.onload=function(){fin(im.naturalWidth?im:null);};im.onerror=function(){fin(null);};setTimeout(function(){fin(null);},9000);im.src=src;});}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function fit(c,text,w){text=String(text||'');if(c.measureText(text).width<=w)return text;while(text.length>1&&c.measureText(text+'…').width>w)text=text.slice(0,-1);return text+'…';}
+function wrap(c,text,maxW,maxLines){var words=String(text||'').split(/\s+/).filter(Boolean),lines=[],cur='';
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;});if(cur)lines.push(cur);
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=fit(c,lines[maxLines-1]+' …',maxW);}return lines.map(function(l){return fit(c,l,maxW);});}
+async function build(o){
+  if(document.fonts&&document.fonts.ready){try{await Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500);})]);}catch(x){}}
+  var cards=o.cards.slice(0,20),n=cards.length,more=o.cards.length-n;
+  var cols=n<=3?n:n===4?2:n<=6?3:n<=8?4:5;cols=Math.max(1,cols);
+  var cw=Math.min(300,Math.floor((W-2*PAD-(cols-1)*GAP)/cols)),ih=Math.round(cw*1.72),rows=Math.ceil(n/cols),posH=36,nameH=64,revH=30,cellH=posH+ih+12+nameH+revH;
+  var imgs=await Promise.all(cards.map(function(c){return loadImg(c.img);}));
+  var m=document.createElement('canvas').getContext('2d');m.font='italic 30px '+SERIF;
+  var ql=o.question?wrap(m,'“'+o.question+'”',W-2*PAD-60,3):[];
+  var headH=130+(o.subtitle?50:0)+(ql.length?ql.length*40+24:0);
+  var H=headH+rows*(cellH+GAP)+(more>0?48:0)+90;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d0820');g.addColorStop(.5,'#1e1545');g.addColorStop(1,'#0d0820');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(201,168,76,.45)';c.lineWidth=2;rr(c,14,14,W-28,H-28,26);c.stroke();
+  c.textAlign='center';c.textBaseline='alphabetic';
+  c.fillStyle=GOLD;c.font='600 46px '+CIN;c.fillText('✦ MYSTIC TAROT ✦',W/2,92);
+  var y=92;
+  if(o.subtitle){y+=52;c.fillStyle=GL;c.font='600 30px '+CIN;c.fillText(fit(c,o.subtitle,W-2*PAD),W/2,y);}
+  if(ql.length){y+=46;c.fillStyle=TX;c.font='italic 30px '+SERIF;ql.forEach(function(l){c.fillText(l,W/2,y);y+=40;});y-=40;}
+  var top=headH;
+  cards.forEach(function(cd,i){
+    var r=Math.floor(i/cols),k=Math.min(cols,n-r*cols),rowW=k*cw+(k-1)*GAP,x0=(W-rowW)/2+(i%cols)*(cw+GAP),y0=top+r*(cellH+GAP),cx=x0+cw/2;
+    c.fillStyle=GOLD;c.font='600 20px '+CIN;c.fillText(fit(c,String(cd.pos||'').toUpperCase(),cw),cx,y0+24);
+    var iy=y0+posH;c.save();rr(c,x0,iy,cw,ih,14);c.clip();c.fillStyle='rgba(13,8,32,.7)';c.fillRect(x0,iy,cw,ih);
+    var im=imgs[i];
+    if(im){var s=Math.min(cw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+      if(cd.reversed){c.translate(cx,iy+ih/2);c.rotate(Math.PI);c.drawImage(im,-dw/2,-dh/2,dw,dh);}else c.drawImage(im,cx-dw/2,iy+(ih-dh)/2,dw,dh);}
+    else{c.fillStyle=GOLD;c.font='90px '+SERIF;c.fillText(cd.symbol||'✦',cx,iy+ih/2+30);}
+    c.restore();c.strokeStyle='rgba(201,168,76,.5)';c.lineWidth=2;rr(c,x0,iy,cw,ih,14);c.stroke();
+    c.fillStyle=TX;c.font='600 25px '+SERIF;var nl=wrap(c,cd.name,cw,2),ny=iy+ih+38;nl.forEach(function(l,j){c.fillText(l,cx,ny+j*30);});
+    if(cd.reversed){c.fillStyle=RED;c.font='600 20px '+SERIF;c.fillText('↓ '+say('Reversed','Перевёрнутая'),cx,iy+ih+12+nameH+22);}
+  });
+  var fy=H-48;
+  if(more>0){c.fillStyle=DIM;c.font='italic 24px '+SERIF;c.fillText(say('+ '+more+' more cards','+ ещё карт: '+more),W/2,fy-40);}
+  c.fillStyle=DIM;c.font='22px '+SERIF;
+  var d=new Date(o.date||Date.now()).toLocaleDateString(ru()?'ru-RU':'en-US',{year:'numeric',month:'long',day:'numeric'});
+  c.fillText(d+'   ·   Mystic Tarot',W/2,fy);
+  return new Promise(function(res,rej){cv.toBlob(function(b){b?res(b):rej(new Error('image'));},'image/png');});
+}
+async function deliver(blob){
+  var file=new File([blob],'mystic-tarot-reading.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Mystic Tarot'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mystic-tarot-reading.png';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(x){}},60000);
+  showToast(say('Image saved to your downloads','Изображение сохранено в загрузках'));
+}
+async function run(btn,o){
+  if(btn)btn.disabled=true;
+  try{showToast(say('Creating image…','Создание изображения…'));await deliver(await build(o));}
+  catch(e){showToast(say('Could not create the image','Не удалось создать изображение'));}
+  finally{if(btn)btn.disabled=false;}
+}
+window.mtShareReading=function(){
+  if(!window.reading||!reading.length)return;
+  var t=document.querySelector('#ra .rt');
+  run($('mt_share_btn'),{subtitle:t?t.textContent.replace(/✦/g,'').trim():'',date:Date.now(),
+    cards:reading.map(function(it){return{name:cn(it.card),pos:it.position,reversed:it.reversed,img:it.card.img,symbol:it.card.symbol};})});
+};
+window.mtShareSaved=function(){
+  var id=$('jn_detail_id').value;if(!id)return;
+  jnGet('readings',id,function(err,r){
+    if(err||!r)return;var all=getAllCards();
+    run($('mt_jn_share'),{subtitle:(function(){try{return jnSpreadLabel(r.spreadType);}catch(x){return '';}})(),question:r.question||'',date:r.date,
+      cards:(r.cards||[]).map(function(c,i){var f=all.filter(function(x){return String(x.id)===String(c.id);})[0];
+        var pos='';try{pos=jnLocalizedPosition(c,i,r.spreadType);}catch(x){pos=c.position||'';}
+        return{name:ru()?(c.name_ru||c.name||''):(c.name||c.name_ru||''),pos:pos,reversed:!!c.reversed,img:f?f.img:'',symbol:c.symbol||(f&&f.symbol)};})});
+  });
+};
+function lbl(b,en,r){b.setAttribute('data-en',en);b.setAttribute('data-ru',r);b.textContent=say(en,r);}
+var st=document.createElement('style');st.textContent='.jn-save-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}';document.head.appendChild(st);
+if(typeof renderReading==='function'){var _rr=renderReading;renderReading=function(){var r=_rr.apply(this,arguments);
+  try{var bar=document.querySelector('#ra .jn-save-bar');if(bar&&!$('mt_share_btn')){var b=document.createElement('button');b.className='jn-save-btn';b.id='mt_share_btn';lbl(b,'📤 Share as image','📤 Поделиться картинкой');b.onclick=window.mtShareReading;bar.appendChild(b);}}catch(x){}return r;};}
+var del=$('jn_btn_delete');
+if(del&&!$('mt_jn_share')){var sb=document.createElement('button');sb.className='btn-sm';sb.id='mt_jn_share';lbl(sb,'📤 Share as image','📤 Поделиться картинкой');sb.onclick=window.mtShareSaved;del.parentNode.insertBefore(sb,del);}
+}catch(err){try{console.warn('share disabled:',err);}catch(x){}}})();
+</script>
+<script>
+/* Mystic Tarot: hosting/phone enhancements. Everything is guarded so a failure here can never break the app. */
+(function(){
+function T(f){try{return f();}catch(x){}}
+function $(i){return document.getElementById(i);}
+function en(){return typeof lang==='undefined'||lang==='en';}
+function say(en_,ru_){return en()?en_:ru_;}
+function toast(m){T(function(){if(typeof showToast==='function')showToast(m);});}
+var web=/^https?:$/.test(location.protocol);
+var standalone=T(function(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone;});
+
+/* Service worker (hosted only; file:// can't run one, so skip it quietly) */
+if(web&&'serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    var had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(had)toast(say('Updated. Reload to get the latest version.','Обновлено. Перезагрузите страницу.'));had=true;});
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+    T(function(){if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();});
   });
 }
+
+
+/* Card art: download once on first launch, keep on the device (own IndexedDB; never touches your export data) */
+T(function(){
+  if(!window.indexedDB||!window.CARDS||!window.fetch)return;
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open('mt_art',1);r.onupgradeneeded=function(){r.result.createObjectStore('art',{keyPath:'id'});};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+  function all(db){return new Promise(function(res,rej){var q=db.transaction('art').objectStore('art').getAll();q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){rej(q.error);};});}
+  function put(db,row){return new Promise(function(res,rej){var t=db.transaction('art','readwrite');t.objectStore('art').put(row);t.oncomplete=res;t.onerror=function(){rej(t.error);};});}
+  function thumb(u){var m=u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/([0-9a-f]\/[0-9a-f]{2})\/([^\/]+)$/);return m?m[1]+'/thumb/'+m[2]+'/'+m[3]+'/500px-'+m[3]:u;}
+  function get(u){return fetch(u,{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(!b||!/^image\//.test(b.type))throw 0;return b;});}
+  function fetchOne(u){var t=thumb(u);return get(t).catch(function(){if(t===u)throw 0;return get(u);});}
+  function apply(rows){
+    var map={},any=false;
+    rows.forEach(function(r){for(var i=0;i<CARDS.length;i++){var c=CARDS[i];if(c.id===r.id&&c.img===r.url&&r.blob){var u=URL.createObjectURL(r.blob);map[r.url]=u;c.img=u;any=true;}}});
+    if(!any)return;
+    [].forEach.call(document.querySelectorAll('img'),function(im){var s=im.getAttribute('src');if(map[s])im.src=map[s];});
+    T(function(){if(typeof ftGetDeck==='function'&&!ftFlipped){var i=ftIdx;ftDeck=ftGetDeck();ftIdx=Math.min(i,ftDeck.length-1);}});
+    T(function(){if(typeof browseRendered!=='undefined'&&browseRendered&&typeof renderBrowse==='function')renderBrowse();});
+  }
+  function download(db){
+    var todo=CARDS.filter(function(c){return /^https?:/.test(c.img||'');});
+    if(!todo.length||navigator.onLine===false)return;
+    T(function(){if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();});
+    if(todo.length>20)toast(say('Downloading card art for offline use…','Загрузка изображений карт для офлайн-доступа…'));
+    var n=0,fail=0;
+    function next(){var c=todo[n++];if(!c)return Promise.resolve();
+      return fetchOne(c.img).then(function(b){return put(db,{id:c.id,url:c.img,blob:b});}).catch(function(){fail++;}).then(next);}
+    Promise.all([next(),next(),next()]).then(function(){
+      if(todo.length>20&&!fail)toast(say('Card art saved. The deck now works offline.','Изображения сохранены. Колода работает офлайн.'));});
+  }
+  idb().then(function(db){return all(db).then(function(rows){apply(rows);setTimeout(function(){download(db);},2500);});}).catch(function(){});
+});
+
+/* Install hint: Android prompt, iOS instructions */
+var dp=null;
+function pill(msgEn,msgRu,actEn,actRu){
+  if(T(function(){return localStorage.getItem('mt_pill_off');}))return;
+  var d=document.createElement('div');d.className='mt-pill';d.setAttribute('role','status');
+  var s=document.createElement('span');s.setAttribute('data-en',msgEn);s.setAttribute('data-ru',msgRu);s.textContent=say(msgEn,msgRu);d.appendChild(s);
+  if(actEn){var b=document.createElement('button');b.setAttribute('data-en',actEn);b.setAttribute('data-ru',actRu);b.textContent=say(actEn,actRu);b.onclick=function(){if(dp){dp.prompt();dp=null;}d.remove();};d.appendChild(b);}
+  var x=document.createElement('button');x.className='x';x.textContent='\u2715';x.setAttribute('aria-label',say('Dismiss','Закрыть'));
+  x.onclick=function(){T(function(){localStorage.setItem('mt_pill_off','1');});d.remove();};d.appendChild(x);
+  document.body.appendChild(d);
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;pill('Install Mystic Tarot on your device','Установить Mystic Tarot на устройство','Install','Установить');});
+var ios=T(function(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);});
+if(web&&ios&&!standalone)setTimeout(function(){pill('To install: tap Share, then Add to Home Screen','Чтобы установить: «Поделиться» → «На экран Домой»');},5000);
+
+/* Backup reminder notes (data lives only on this device/browser) */
+function notes(){
+  [['pn_journal','mt_note_j'],['pn_cust','mt_note_c']].forEach(function(p){T(function(){
+    var panel=$(p[0]);if(!panel)return;var n=$(p[1]);
+    if(!n){n=document.createElement('div');n.id=p[1];n.className='dsc mt-note';panel.insertBefore(n,panel.firstChild);}
+    n.textContent=say('Your data is stored only on this device and browser. Use “Export options” to back up your decks, your journal, or both, and “Import options” to restore.','Данные хранятся только на этом устройстве и в этом браузере. Через «Параметры экспорта» можно сохранить колоды, журнал или всё вместе, а через «Параметры импорта» — восстановить.');});});
+}
+notes();
+function refreshText(){
+  [].forEach.call(document.querySelectorAll('[data-en][data-ru]'),function(el){el.textContent=el.getAttribute(en()?'data-en':'data-ru');});
+  T(function(){$('ft_card').setAttribute('aria-label',say('Flip card','Перевернуть карту'));});
+  [].forEach.call(document.querySelectorAll('.mt-pill .x'),function(x){x.setAttribute('aria-label',say('Dismiss','Закрыть'));});
+}
+T(function(){if(typeof applyLang==='function'){var a=applyLang;applyLang=function(){var r=a.apply(this,arguments);notes();refreshText();return r;};}});
+/* every toast goes through the translator, so system messages follow the selected language too */
+T(function(){if(typeof showToast==='function'){var st0=showToast;showToast=function(m){return st0(mtLoc(m));};}});
+
+/* Accessibility: tabs, flip card, dialogs, label links */
+var tabs=document.querySelector('.tabs');
+function sync(){T(function(){[].forEach.call(document.querySelectorAll('.tb'),function(t){t.setAttribute('aria-selected',t.classList.contains('on')?'true':'false');});});}
+T(function(){tabs.setAttribute('role','tablist');[].forEach.call(document.querySelectorAll('.tb'),function(t){t.setAttribute('role','tab');
+  var p=$('pn_'+t.id.replace('tab_',''));if(p){p.setAttribute('role','tabpanel');t.setAttribute('aria-controls',p.id);}});sync();});
+T(function(){if(typeof showTab==='function'){var s=showTab;showTab=function(){var r=s.apply(this,arguments);sync();return r;};}});
+T(function(){var c=$('ft_card');c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-label',say('Flip card','Перевернуть карту'));
+  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(typeof ftFlip==='function')ftFlip();}});
+  var x0=null,y0=null;
+  c.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  c.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&typeof ftNav==='function')ftNav(dx<0?1:-1);},{passive:true});});
+var dlg=[['emod_ov','closeEmod'],['moverlay','closeM'],['jn_save_modal','jnCloseSaveModal']];
+dlg.forEach(function(d){T(function(){var o=$(d[0]);o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');});});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+  dlg.forEach(function(d){T(function(){var o=$(d[0]);if(o&&o.classList.contains('on')&&typeof window[d[1]]==='function')window[d[1]]();});});});
+[['T_ll','sl'],['T_lc','sc'],['T_ld','sd'],['T_lr','sr'],['T_ftf','ft_filter']].forEach(function(p){T(function(){$(p[0]).setAttribute('for',p[1]);});});
+
+/* Deep links from manifest shortcuts: ?tab=journal */
+T(function(){var t=new URLSearchParams(location.search).get('tab');
+  if(t&&['read','flip','browse','cust','journal'].indexOf(t)>-1&&typeof showTab==='function')showTab(t);});
+})();
 </script>
 </body>
 </html>

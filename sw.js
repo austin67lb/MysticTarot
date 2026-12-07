@@ -1,76 +1,42 @@
-// Mystic Tarot Service Worker
-// Caches the app shell for offline use
+// Mystic Tarot Service Worker. Path-independent: works at a domain root or any subfolder.
+const VERSION = 'v3';
+const SHELL = 'mystic-tarot-shell-' + VERSION;
+const BASE = new URL('./', self.registration.scope).href;
+const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png',
+  'icon-maskable-512.png', 'apple-touch-icon.png'].map(p => new URL(p, BASE).href);
 
-const CACHE_NAME = 'mystic-tarot-v2';
-
-// Files to cache for offline use (app shell)
-const APP_SHELL = [
-  '/MysticTarot/',
-  '/MysticTarot/index.html',
-  '/MysticTarot/manifest.json',
-  '/MysticTarot/sw.js',
-  '/MysticTarot/icon-192.png',
-  '/MysticTarot/icon-512.png',
-  '/MysticTarot/apple-touch-icon.png'
-];
-
-// Install: cache app shell
-self.addEventListener('install', function(event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(APP_SHELL);
-    }).then(function() {
-      return self.skipWaiting();
-    })
-  );
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL).then(c => Promise.all(APP_SHELL.map(u => c.add(u).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 
-// Activate: clean up old caches
-self.addEventListener('activate', function(event) {
-  event.waitUntil(
-    caches.keys().then(function(keys) {
-      return Promise.all(
-        keys.filter(function(key) {
-          return key !== CACHE_NAME;
-        }).map(function(key) {
-          return caches.delete(key);
-        })
-      );
-    }).then(function() {
-      return self.clients.claim();
-    })
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(k => k.startsWith('mystic-tarot-shell-') && k !== SHELL).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
-// Fetch: serve from cache first, fall back to network
-self.addEventListener('fetch', function(event) {
-  var url = new URL(event.request.url);
+// Stale-while-revalidate: instant from cache, refreshed in the background for next time.
+function swr(cacheName, req, opts) {
+  return caches.open(cacheName).then(cache => cache.match(req, opts).then(hit => {
+    const net = fetch(req).then(res => {
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    });
+    if (hit) { net.catch(() => {}); return hit; }
+    return net;
+  }));
+}
 
-  // For external resources (card images from Wikimedia), always use network
-  if (url.origin !== location.origin) {
-    event.respondWith(
-      fetch(event.request).catch(function() {
-        // If network fails for images, just fail silently (SVG fallback handles it)
-        return new Response('', {status: 408});
-      })
-    );
-    return;
-  }
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (!/^https?:$/.test(url.protocol)) return;
 
-  // For app shell files: cache first, then network
-  event.respondWith(
-    caches.match(event.request).then(function(cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function(response) {
-        // Cache successful responses
-        if (response && response.status === 200) {
-          var clone = response.clone();
-          caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(event.request, clone);
-          });
-        }
-        return response;
-      });
-    })
-  );
+  if (url.origin !== location.origin) return; // card art is stored by the page itself (see index.html)
+
+  e.respondWith(swr(SHELL, req, { ignoreSearch: true }).catch(() =>
+    caches.match(new URL('index.html', BASE).href).then(r => r || new Response('Offline', { status: 503 }))));
 });
+
