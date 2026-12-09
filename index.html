@@ -1207,10 +1207,12 @@ function ftFlip(){
 }
 function ftRenderCard(){var c=ftDeck[ftIdx];if(!c){G("ft_ctr").textContent="0 / 0";G("ft_cfn").textContent="";G("ft_img").removeAttribute("src");return;}var fb=FB(c,160,274);var src=(c.id!=null&&imgCache[c.id])?imgCache[c.id]:(c.img||fb);G("ft_img").src=src;G("ft_img").onerror=function(){this.src=fb;};G("ft_cfn").textContent=cn(c);G("ft_ctr").textContent=(ftIdx+1)+" / "+ftDeck.length;}
 function ftRenderInfo(){var c=ftDeck[ftIdx];if(!c){G("ft_info").innerHTML="";return;}if(!ftFlipped){G("ft_info").innerHTML="<div class='ft-placeholder'><div class='es'>"+e(c.symbol||"\u2605")+"</div><p>"+e(tx("ftph"))+"</p></div>";return;}var n=cn(c),arc=lang==="en"?c.arcana_en:c.arcana_ru;var suit=c.suit_en?(lang==="en"?c.suit_en:c.suit_ru):null;var meta=suit?arc+" \u00b7 "+suit+(c.number?" \u00b7 "+c.number:""):arc+(c.number?" \u00b7 "+c.number:"");var kw=lang==="en"?c.kw_en:c.kw_ru;G("ft_info").innerHTML="<div class='ft-name'>"+e(n)+"</div><div class='ft-meta'>"+e(meta)+"</div><div class='ft-kws'>"+((kw||[]).map(function(k){return "<span class='ft-kw'>"+e(k)+"</span>";})).join("")+"</div><div class='ft-sec'><div class='ft-sec-title'>"+e(tx("ftup"))+"</div><p>"+e(lang==="en"?c.upright_en:c.upright_ru)+"</p></div><div class='ft-sec'><div class='ft-sec-title'>"+e(tx("ftrv"))+"</div><p>"+e(lang==="en"?c.reversed_en:c.reversed_ru)+"</p></div><div class='ft-sec'><div class='ft-sec-title'>"+e(tx("ftsy"))+"</div><p>"+e(lang==="en"?c.symbolism_en:c.symbolism_ru)+"</p></div><div class='ft-sec'><div class='ft-sec-title'>"+e(tx("ftad"))+"</div><p>"+e(lang==="en"?c.advice_en:c.advice_ru)+"</p></div>";}
-function renderBrowse(){var q=G("bsq").value.toLowerCase(),f=G("bsf").value,all=getAllCards(),s=LS();bList=all.filter(function(c){var n=(lang==="en"?c.name_en:c.name_ru).toLowerCase();var kw=(lang==="en"?c.kw_en:c.kw_ru).join(" ").toLowerCase();var ms=!q||n.indexOf(q)>=0||kw.indexOf(q)>=0;var mf=f==="all"||(f==="custom_only"&&c._custom)||c.arcana_en===f||c.suit_en===f;return ms&&mf;});var g=G("bgrid");if(!bList.length){g.innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--dm);font-style:italic;padding:30px'>"+e(tx("none"))+"</div>";return;}g.innerHTML=bList.map(function(c,i){var n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,100,140);var badge="";if(c._custom)badge="<div class='bc-badge'>"+e(tx("custom_badge"))+"</div>";else if(s.edits[c.id]||s.images[c.id])badge="<div class='bc-badge'>"+e(tx("edit_badge"))+"</div>";return "<div class='bc' onclick='openBM("+i+")'><img src='"+c.img+"' alt='"+e(n)+"' loading='lazy' onerror=\"this.src='"+fb+"'\">"+badge+"<div class='bcn'>"+e(n)+"</div></div>";}).join("");}
+function mtTS(id,img,fb){return(img&&window.mtThumb)?mtThumb({id:id,img:img}):(img||fb||"");}
+function mtTK(id,img){return(img&&window.mtThumbKey)?mtThumbKey({id:id,img:img}):"";}
+function renderBrowse(){var q=G("bsq").value.toLowerCase(),f=G("bsf").value,all=getAllCards(),s=LS();bList=all.filter(function(c){var n=(lang==="en"?c.name_en:c.name_ru).toLowerCase();var kw=(lang==="en"?c.kw_en:c.kw_ru).join(" ").toLowerCase();var ms=!q||n.indexOf(q)>=0||kw.indexOf(q)>=0;var mf=f==="all"||(f==="custom_only"&&c._custom)||c.arcana_en===f||c.suit_en===f;return ms&&mf;});var g=G("bgrid");if(!bList.length){g.innerHTML="<div style='grid-column:1/-1;text-align:center;color:var(--dm);font-style:italic;padding:30px'>"+e(tx("none"))+"</div>";return;}g.innerHTML=bList.map(function(c,i){var n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,100,140);var badge="";if(c._custom)badge="<div class='bc-badge'>"+e(tx("custom_badge"))+"</div>";else if(s.edits[c.id]||s.images[c.id])badge="<div class='bc-badge'>"+e(tx("edit_badge"))+"</div>";return "<div class='bc' onclick='openBM("+i+")'><img src='"+mtTS(c.id,c.img,c.img)+"' data-tk='"+mtTK(c.id,c.img)+"' alt='"+e(n)+"' loading='lazy' decoding='async' onerror=\"this.src='"+fb+"'\">"+badge+"<div class='bcn'>"+e(n)+"</div></div>";}).join("");}
 function openBM(i){mMode="browse";bIdx=i;fillM(bList[i],false,null);G("mnav").style.display="flex";G("mctr").textContent=(i+1)+" / "+bList.length;showM();}
 function bNav(d){bIdx=(bIdx+d+bList.length)%bList.length;fillM(bList[bIdx],false,null);G("mctr").textContent=(bIdx+1)+" / "+bList.length;}
-function renderCustTab(){var s=LS();G("edit_grid").innerHTML=CARDS.map(function(card){var c=EC(card),n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,110,130);var hasEdit=s.edits[card.id]||s.images[card.id];return "<div class='cei' onclick='openEditCard("+card.id+")'><img src='"+c.img+"' alt='"+e(n)+"' loading='lazy' onerror=\"this.src='"+fb+"'\">"+(hasEdit?"<div class='cei-badge'>"+e(tx("edit_badge"))+"</div>":"")+"<div class='cei-name'>"+e(n)+"</div></div>";}).join("");var cl=G("cc_list");if(!s.custom.length){cl.innerHTML="<div style='color:var(--dm);font-style:italic;font-size:.85rem;padding:8px 0'>"+e(tx("no_custom"))+"</div>";return;}cl.innerHTML=s.custom.map(function(c){var n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,36,52),src=imgCache[c.id]||c.img||fb;return "<div class='cc-row'><img src='"+src+"' alt='"+e(n)+"' onerror=\"this.src='"+fb+"'\"><div class='cc-info'><div class='cc-name'>"+e(n)+"</div><div class='cc-meta'>"+e(c.symbol||"")+" "+(lang==="en"?"Custom Card":"\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u0430\u044f \u043a\u0430\u0440\u0442\u0430")+"</div></div><div class='cc-actions'><button class='btn-sm' onclick='openEditCustom(\""+c.id+"\")'>&#9998;</button><button class='btn-sm btn-danger' onclick='deleteCustomCard(\""+c.id+"\")'>&#10005;</button></div></div>";}).join("");}
+function renderCustTab(){var s=LS();G("edit_grid").innerHTML=CARDS.map(function(card){var c=EC(card),n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,110,130);var hasEdit=s.edits[card.id]||s.images[card.id];return "<div class='cei' onclick='openEditCard("+card.id+")'><img src='"+mtTS(c.id,c.img,c.img)+"' data-tk='"+mtTK(c.id,c.img)+"' alt='"+e(n)+"' loading='lazy' decoding='async' onerror=\"this.src='"+fb+"'\">"+(hasEdit?"<div class='cei-badge'>"+e(tx("edit_badge"))+"</div>":"")+"<div class='cei-name'>"+e(n)+"</div></div>";}).join("");var cl=G("cc_list");if(!s.custom.length){cl.innerHTML="<div style='color:var(--dm);font-style:italic;font-size:.85rem;padding:8px 0'>"+e(tx("no_custom"))+"</div>";return;}cl.innerHTML=s.custom.map(function(c){var n=lang==="en"?c.name_en:c.name_ru,fb=FB(c,36,52),src=imgCache[c.id]||c.img||fb;return "<div class='cc-row'><img src='"+mtTS(c.id,imgCache[c.id]||c.img,src)+"' data-tk='"+mtTK(c.id,imgCache[c.id]||c.img)+"' alt='"+e(n)+"' decoding='async' onerror=\"this.src='"+fb+"'\"><div class='cc-info'><div class='cc-name'>"+e(n)+"</div><div class='cc-meta'>"+e(c.symbol||"")+" "+(lang==="en"?"Custom Card":"\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u0430\u044f \u043a\u0430\u0440\u0442\u0430")+"</div></div><div class='cc-actions'><button class='btn-sm' onclick='openEditCustom(\""+c.id+"\")'>&#9998;</button><button class='btn-sm btn-danger' onclick='deleteCustomCard(\""+c.id+"\")'>&#10005;</button></div></div>";}).join("");}
 var SYMS=["⭐","☀️","🌙","✨","🌟","💞","🔥","💧","⚡","🌀","🌠","☘️","🖤","🔑","⚗️","⚔️","🏹","🔮","🧿","💫","🌊","🌳","🐍","🦋","🐇","🦁","🦅","🕊️","🌹","🍂","🌑","🌕","⚖️","🏔️","☸️","📯","🌍","🙃","🔗","🛡️","🌿","💎","🏆","🎊","🌸","🌈","😊","😔","😢","😴","😤","😰","🌅","💔","💨","🤫","🔒","🚶","⛵","🤝","🥂","🐟","🦢","🌺","🏰","🌱","🔨","🐂","🌹","🏛️","💰","🔄","🏗️","❄️","🤲","🎒","🩹"];
 function buildSymPicker(current){G("sym_picker").innerHTML=SYMS.map(function(s){return "<button type='button' class='sym-btn"+(s===current?" on":"")+"' onclick='pickSym(\""+s+"\")'>"+s+"</button>";}).join("");}
 function pickSym(s){G("emod_symbol").value=s;document.querySelectorAll(".sym-btn").forEach(function(b){b.classList.toggle("on",b.textContent===s);});}
@@ -2084,6 +2086,188 @@ if(del&&!$('mt_jn_share')){var sb=document.createElement('button');sb.className=
 }catch(err){try{console.warn('share disabled:',err);}catch(x){}}})();
 </script>
 <script>
+/* Thumbnails for the Browse grid and the Customize grid/list only. Every other screen (Flip Through, card pop-ups,
+   readings, sharing) keeps using the full-size image. Thumbnails live in their own database and are rebuilt on demand. */
+(function(){try{
+if(!window.indexedDB||!window.fetch)return;
+var W=360,Q=0.8,VER='360-80',PH='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+var mem={},own={},rows={},pending={},queue=[],busy=false,dbp=null,readyP=null;
+function openDB(){if(dbp)return dbp;dbp=new Promise(function(res){var r=indexedDB.open('mt_thumbs',1);r.onupgradeneeded=function(){r.result.createObjectStore('t',{keyPath:'k'});};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};});return dbp;}
+function ready(){if(readyP)return readyP;readyP=openDB().then(function(db){return new Promise(function(res){if(!db){res();return;}try{var q=db.transaction('t','readonly').objectStore('t').openCursor();q.onsuccess=function(){var c=q.result;if(!c){res();return;}if(c.value&&c.value.v===VER&&c.value.blob)rows[c.value.k]=c.value;c.continue();};q.onerror=function(){res();};}catch(x){res();}});});return readyP;}
+function keyOf(c){return((c.id!=null&&imgCache[c.id])?'u':'a')+':'+String(c.id);}
+window.mtThumbKey=keyOf;window.mtThumbRefresh=function(){Object.keys(mem).forEach(function(k){if(k.charAt(0)==='a'&&/^https?:/i.test(mem[k]||''))delete mem[k];});};window.mtThumbBusy=function(){return busy||queue.length>0;};
+window.mtThumb=function(c){
+  if(!c||!c.img)return c?c.img:'';
+  var k=keyOf(c);if(mem[k])return mem[k];
+  if(!pending[k]){pending[k]={k:k,full:c.img};queue.push(k);pump();}
+  return PH;
+};
+function swap(k,url){[].forEach.call(document.querySelectorAll('img[data-tk]'),function(im){if(im.getAttribute('data-tk')===k)im.src=url;});}
+function loadImg(src){return new Promise(function(res,rej){var im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=function(){res(im);};im.onerror=function(){rej(new Error('img'));};im.src=src;});}
+async function make(it){
+  var k=it.k,row=rows[k];
+  if(row){mem[k]=URL.createObjectURL(row.blob);own[k]=true;swap(k,mem[k]);return;}
+  /* decode straight to thumbnail size and release it, so the full-size picture is never kept decoded in memory */
+  var blob=null,bm=null,im=null,w,h;
+  try{var rs=await fetch(it.full,{mode:'cors'});if(rs.ok)blob=await rs.blob();}catch(x){}
+  if(blob&&window.createImageBitmap){try{bm=await createImageBitmap(blob,{resizeWidth:W,resizeQuality:'high'});}catch(x){bm=null;}}
+  if(bm){w=bm.width;h=bm.height;}
+  else{im=await loadImg(it.full);var nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)throw new Error('size');
+    if(nw<=W*1.15){mem[k]=it.full;swap(k,it.full);return;}w=W;h=Math.round(nh*W/nw);}
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  var x=cv.getContext('2d');x.imageSmoothingEnabled=true;if(x.imageSmoothingQuality)x.imageSmoothingQuality='high';x.drawImage(bm||im,0,0,w,h);
+  if(bm)bm.close();im=null;
+  var out=await new Promise(function(r){cv.toBlob(r,'image/webp',Q);});
+  if(!out||out.type!=='image/webp')out=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.82);});
+  cv.width=cv.height=0;
+  if(!out)throw new Error('blob');
+  mem[k]=URL.createObjectURL(out);own[k]=true;rows[k]={k:k,v:VER,blob:out};swap(k,mem[k]);
+  openDB().then(function(db){if(db){try{db.transaction('t','readwrite').objectStore('t').put(rows[k]);}catch(x){}}});
+}
+async function pump(){
+  if(busy)return;busy=true;
+  try{await ready();}catch(x){}
+  while(queue.length){
+    var k=queue.shift(),it=pending[k];if(!it)continue;
+    try{await make(it);}catch(e){mem[k]=it.full;swap(k,it.full);}   /* never leave a blank tile: fall back to the full image */
+    delete pending[k];
+    await new Promise(function(r){setTimeout(r,0);});
+  }
+  busy=false;
+}
+/* a changed or removed custom image must drop its thumbnail */
+function invalidate(id){var k='u:'+id;if(own[k]&&mem[k]){try{URL.revokeObjectURL(mem[k]);}catch(x){}}delete own[k];delete mem[k];delete rows[k];delete pending[k];
+  openDB().then(function(db){if(db){try{db.transaction('t','readwrite').objectStore('t').delete(k);}catch(x){}}});}
+if(typeof imgPut==='function'){var _ip=imgPut;imgPut=function(id){invalidate(id);return _ip.apply(this,arguments);};}
+if(typeof imgDelete==='function'){var _id=imgDelete;imgDelete=function(id){invalidate(id);return _id.apply(this,arguments);};}
+/* if a grid was drawn before this module loaded, redraw it with thumbnails */
+try{if(typeof browseRendered!=='undefined'&&browseRendered&&typeof renderBrowse==='function')renderBrowse();}catch(x){}
+try{if(typeof custRendered!=='undefined'&&custRendered&&typeof renderCustTab==='function')renderCustTab();}catch(x){}
+}catch(err){try{console.warn('thumbnails disabled:',err);}catch(x){}}})();
+</script>
+<script>
+/* One-click maker for the full-offline file. Open this page with ?make-offline on the end of the address, choose your own
+   index.html, and it downloads a new index.html with the card art embedded. Nothing else runs unless that address is used. */
+(function(){try{
+if(!/[?&]make-offline\b/.test(location.search))return;
+function $(i){return document.getElementById(i);}
+var ru=/^ru/i.test(navigator.language||'')||(typeof lang!=='undefined'&&lang==='ru');
+function say(a,b){return ru?b:a;}
+var box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(13,8,32,.97);color:#e8e0f0;font:16px Georgia,serif;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 18px 30px';
+box.innerHTML='<div style="max-width:520px;margin:0 auto"><h2 style="color:#c9a84c;letter-spacing:.06em;font-size:1.15rem">✦ '+say('MAKE THE FULL-OFFLINE FILE','СОЗДАТЬ ПОЛНОСТЬЮ ОФЛАЙН-ФАЙЛ')+' ✦</h2>'+
+ '<ol style="line-height:1.6;color:#cfc6dc;padding-left:20px"><li>'+say('Choose your current index.html file.','Выберите ваш текущий файл index.html.')+'</li><li>'+say('Press Build (needs internet, takes about a minute).','Нажмите «Создать» (нужен интернет, около минуты).')+'</li><li>'+say('Upload the downloaded index.html to GitHub, replacing the old one.','Загрузите скачанный index.html на GitHub вместо старого.')+'</li></ol>'+
+ '<input type="file" id="mt_mk_file" accept=".html,text/html" style="margin:10px 0;max-width:100%;color:#e8e0f0">'+
+ '<div><button id="mt_mk_go" style="font:inherit;padding:11px 18px;border-radius:10px;border:1px solid #c9a84c;background:rgba(201,168,76,.2);color:#c9a84c;cursor:pointer;min-height:44px">'+say('Build','Создать')+'</button> '+
+ '<button id="mt_mk_x" style="font:inherit;padding:11px 18px;border-radius:10px;border:1px solid rgba(201,168,76,.4);background:transparent;color:#9a8fa8;cursor:pointer;min-height:44px">'+say('Close','Закрыть')+'</button></div>'+
+ '<div style="height:10px;background:#1e1545;border-radius:6px;margin:16px 0 8px;overflow:hidden"><div id="mt_mk_bar" style="height:100%;width:0;background:linear-gradient(90deg,#6b4fbb,#c9a84c)"></div></div><div id="mt_mk_msg" style="color:#9a8fa8;font-style:italic;min-height:1.4em"></div></div>';
+document.body.appendChild(box);
+$('mt_mk_x').onclick=function(){box.remove();};
+function msg(t){$('mt_mk_msg').textContent=t;}
+function thumb(u,w){var m=u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/([0-9a-f]\/[0-9a-f]{2})\/([^\/]+)$/);return m?m[1]+'/thumb/'+m[2]+'/'+m[3]+'/'+w+'px-'+m[3]:u;}
+function getBlob(u){return fetch(u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();});}
+async function art(c){
+  var blob;try{blob=await getBlob(thumb(c.img,500));}catch(e){blob=await getBlob(c.img);}
+  var bm=await createImageBitmap(blob,{resizeWidth:500,resizeQuality:'high'});
+  var cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;cv.getContext('2d').drawImage(bm,0,0);bm.close();
+  var out=await new Promise(function(r){cv.toBlob(r,'image/webp',0.8);});
+  if(!out||out.type!=='image/webp')out=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.85);});
+  cv.width=cv.height=0;
+  return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]);};fr.onerror=rej;fr.readAsDataURL(out);});
+}
+$('mt_mk_go').onclick=async function(){
+  var f=$('mt_mk_file').files[0];
+  if(!f){msg(say('Choose your index.html first.','Сначала выберите index.html.'));return;}
+  var go=$('mt_mk_go');go.disabled=true;
+  try{
+    var html=await f.text();
+    if(html.indexOf('var CARDS=')<0||html.lastIndexOf('</body>')<0)throw new Error(say('This does not look like the Mystic Tarot index.html.','Это не похоже на index.html Mystic Tarot.'));
+    html=html.replace(/<script type="application\/json" id="mt-offline-art">\{[\s\S]*?\}<\/script>\s*/,'');
+    var cards=window.CARDS.filter(function(c){return /^https?:/i.test(c.img||'');}),data={},n=0,next=0,fail=[];
+    async function worker(){while(next<cards.length){var c=cards[next++],ok=false;
+      for(var t=0;t<3&&!ok;t++){try{data[String(c.id)]=await art(c);ok=true;}catch(e){await new Promise(function(r){setTimeout(r,800*(t+1));});}}
+      if(!ok)fail.push(c.name_en||c.id);n++;$('mt_mk_bar').style.width=Math.round(n/cards.length*100)+'%';msg(say('Downloading card art… ','Загрузка карт… ')+n+' / '+cards.length);}}
+    await Promise.all([worker(),worker(),worker()]);
+    if(fail.length)throw new Error(say('Could not download: ','Не удалось загрузить: ')+fail.slice(0,5).join(', ')+say('. Nothing was built; check your connection and try again.','. Ничего не создано; проверьте соединение и повторите.'));
+    var block='<script type="application/json" id="mt-offline-art">'+JSON.stringify(data)+'</'+'script>\n',i=html.lastIndexOf('</body>');
+    var out=new Blob([html.slice(0,i)+block+html.slice(i)],{type:'text/html'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(out);a.download='index.html';document.body.appendChild(a);a.click();a.remove();
+    msg(say('Done. Upload the downloaded index.html to GitHub. Size: ','Готово. Загрузите скачанный index.html на GitHub. Размер: ')+(out.size/1048576).toFixed(1)+' MB');
+  }catch(e){msg(say('Error: ','Ошибка: ')+(e&&e.message||e));}
+  finally{go.disabled=false;}
+};
+}catch(err){try{console.warn('maker disabled:',err);}catch(x){}}})();
+</script>
+<script>
+/* Optional built-in card art for the full-offline build (added by the ?make-offline page). The art sits inert in a
+   JSON data block (id mt-offline-art) and is only decoded when it is actually needed;
+   in every other case the block is removed from the page straight away. Rules: use it only when installed as an app or fully offline,
+   and not while a custom-only deck is chosen on the screen being used. No block = nothing happens. */
+(function(){try{
+var node=null;   /* the data block sits at the end of the page, so it is looked up later, not now */
+function find(){if(!node)node=document.getElementById('mt-offline-art');return node;}
+function say(a,b){return(typeof lang!=='undefined'&&lang==='ru')?b:a;}
+var done=false;
+function drop(){try{if(node&&node.parentNode)node.parentNode.removeChild(node);}catch(x){}node=null;}
+function missing(){return(window.CARDS||[]).filter(function(c){return /^https?:/i.test(c.img||'');});}
+function b2blob(b64){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:b64.indexOf('/9j/')===0?'image/jpeg':'image/webp'});}
+function openArt(){return new Promise(function(res){try{var r=indexedDB.open('mt_art',1);r.onupgradeneeded=function(){r.result.createObjectStore('art',{keyPath:'id'});};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};}catch(x){res(null);}});}
+async function useBundle(){
+  if(done||!find())return;done=true;
+  var data;try{data=JSON.parse(node.textContent);}catch(x){drop();return;}
+  drop();
+  var todo=missing(),db=await openArt(),map={},n=0;
+  for(var i=0;i<todo.length;i++){
+    var c=todo[i],b64=data[String(c.id)];if(!b64)continue;
+    var blob=b2blob(b64),old=c.img,url=URL.createObjectURL(blob);map[old]=url;c.img=url;n++;data[String(c.id)]=null;
+    if(db){try{db.transaction('art','readwrite').objectStore('art').put({id:c.id,url:old,blob:blob});}catch(x){}}   /* saved, so later launches need no bundle */
+    if(i%8===7)await new Promise(function(r){setTimeout(r,0);});
+  }
+  data=null;if(!n)return;
+  window.__mtBundleUsed=n;
+  [].forEach.call(document.querySelectorAll('img'),function(im){var s=im.getAttribute('src');if(map[s])im.src=map[s];});
+  try{if(window.mtThumbRefresh)mtThumbRefresh();}catch(x){}
+  try{if(typeof ftGetDeck==='function'&&!ftFlipped){var k=ftIdx;ftDeck=ftGetDeck();ftIdx=Math.min(k,ftDeck.length-1);}}catch(x){}
+  try{if(typeof reading!=='undefined'&&reading.length&&typeof renderReading==='function')renderReading();}catch(x){}
+  try{if(typeof renderBrowse==='function')renderBrowse();if(typeof renderCustTab==='function')renderCustTab();}catch(x){}
+  try{if(navigator.onLine===false||!installed())showToast(say('Offline: using the built-in card art','Нет сети: используется встроенная графика карт'));}catch(x){}
+}
+function installed(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;}catch(x){return false;}}
+function probe(){   /* is anything getting through to the card-art host? */
+  var c=missing()[0];if(!c)return Promise.resolve(true);
+  return new Promise(function(res){
+    var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();res(false);},2500);
+    fetch(c.img,{method:'HEAD',mode:'no-cors',cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(){clearTimeout(t);res(true);},function(){clearTimeout(t);res(false);});});
+}
+function wanted(){   /* use the built-in art only when installed as an app, or fully offline */
+  if(installed()||navigator.onLine===false)return Promise.resolve(true);
+  return probe().then(function(ok){return !ok;});
+}
+function curTab(){var t=['read','flip','browse','cust','journal'];for(var i=0;i<t.length;i++){var p=document.getElementById('pn_'+t[i]);if(p&&p.classList.contains('on'))return t[i];}return 'read';}
+function customOnly(){   /* a custom deck is chosen on the screen being used: the built-in art is not needed there */
+  var id={read:'sd',flip:'ft_filter',browse:'bsf'}[curTab()],el=id&&document.getElementById(id);
+  return !!(el&&el.value==='custom_only');
+}
+var busyEval=false;
+function evaluate(){
+  if(busyEval||!find())return;busyEval=true;
+  if(!missing().length){drop();busyEval=false;return;}            /* art is already on this device: free the bundle */
+  wanted().then(function(w){
+    busyEval=false;if(!find())return;
+    if(!w){drop();return;}                                        /* normal online browser: network art, bundle not needed */
+    window.__mtBundleWanted=true;                                 /* stops the network download of card art */
+    if(!customOnly())useBundle();                                 /* custom deck chosen: keep waiting, load nothing yet */
+  });
+}
+function later(){setTimeout(evaluate,60);}
+document.addEventListener('change',function(e){if(e.target&&/^(sd|ft_filter|bsf)$/.test(e.target.id))later();});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.tb'))later();});
+window.addEventListener('offline',later);window.addEventListener('online',later);
+try{matchMedia('(display-mode: standalone)').addEventListener('change',later);}catch(x){}
+setTimeout(evaluate,700);
+}catch(err){try{console.warn('offline art disabled:',err);}catch(x){}}})();
+</script>
+<script>
 /* Mystic Tarot: hosting/phone enhancements. Everything is guarded so a failure here can never break the app. */
 (function(){
 function T(f){try{return f();}catch(x){}}
@@ -2124,6 +2308,7 @@ T(function(){
     T(function(){if(typeof browseRendered!=='undefined'&&browseRendered&&typeof renderBrowse==='function')renderBrowse();});
   }
   function download(db){
+    if(window.__mtBundleWanted)return;   /* installed/offline build: the built-in art is used instead of downloading */
     var todo=CARDS.filter(function(c){return /^https?:/.test(c.img||'');});
     if(!todo.length||navigator.onLine===false)return;
     T(function(){if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();});
@@ -2176,7 +2361,7 @@ T(function(){tabs.setAttribute('role','tablist');[].forEach.call(document.queryS
   var p=$('pn_'+t.id.replace('tab_',''));if(p){p.setAttribute('role','tabpanel');t.setAttribute('aria-controls',p.id);}});sync();});
 T(function(){if(typeof showTab==='function'){var s=showTab;showTab=function(){var r=s.apply(this,arguments);sync();return r;};}});
 T(function(){var c=$('ft_card');c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-label',say('Flip card','Перевернуть карту'));
-  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(typeof ftFlip==='function')ftFlip();}});
+  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(typeof ftFlip==='function')ftFlip();}}); /* stopPropagation: the app's own key handler would otherwise flip a second time and open the popup */
   var x0=null,y0=null;
   c.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
   c.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
@@ -2191,6 +2376,80 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
 T(function(){var t=new URLSearchParams(location.search).get('tab');
   if(t&&['read','flip','browse','cust','journal'].indexOf(t)>-1&&typeof showTab==='function')showTab(t);});
 })();
+</script>
+<script>
+/* App behaviour: remembers your settings, makes Back/swipe-back work like an app, and adds quick draw.
+   Guarded: any failure here leaves the rest of the app exactly as it was. */
+(function(){try{
+function $(i){return document.getElementById(i);}
+function ru(){return typeof lang!=='undefined'&&lang==='ru';}
+function say(a,b){return ru()?b:a;}
+var KEY='mt_state',TABS=['read','flip','browse','cust','journal'],IDS=['sl','sc','sd','sr','ft_filter','bsf'];
+var S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(x){S={};}if(!S.v)S.v={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(x){}}
+function curTab(){for(var i=0;i<TABS.length;i++){var p=$('pn_'+TABS[i]);if(p&&p.classList.contains('on'))return TABS[i];}return 'read';}
+function st(tab,extra){return Object.assign({mt:1,tab:tab},extra||{});}
+function push(s,tab){try{history.pushState(s,'','#'+tab);}catch(x){}}
+var q=new URLSearchParams(location.search),qTab=q.get('tab'),qDraw=q.get('draw')==='1';
+var skip=false,fromPop=false;
+
+/* 1) restore saved settings */
+if(S.lang==='ru'&&typeof setLang==='function'&&!ru())setLang('ru');
+IDS.forEach(function(id){var el=$(id);if(!el||S.v[id]==null||!el.options)return;
+  if([].some.call(el.options,function(o){return o.value===S.v[id];}))el.value=S.v[id];});
+try{if(typeof onLC==='function')onLC();}catch(x){}
+if(!qTab&&S.tab&&TABS.indexOf(S.tab)>-1&&S.tab!==curTab()&&typeof showTab==='function')showTab(S.tab);
+function snapshot(){IDS.forEach(function(id){var el=$(id);if(el&&el.value!=null)S.v[id]=el.value;});S.lang=ru()?'ru':'en';save();}
+document.addEventListener('change',function(e){if(e.target&&IDS.indexOf(e.target.id)>-1)snapshot();});
+if(typeof setLang==='function'){var _sl=setLang;setLang=function(){var r=_sl.apply(this,arguments);snapshot();return r;};}
+
+/* 2) Back / swipe-back moves between tabs, journal pages and pop-ups instead of leaving the app */
+try{history.replaceState(st(curTab()),'','#'+curTab());}catch(x){}
+if(typeof showTab==='function'){var _st=showTab;showTab=function(){var was=curTab(),r=_st.apply(this,arguments),now=curTab();
+  S.tab=now;save();if(!skip&&!fromPop&&now!==was)push(st(now),now);return r;};}
+if(typeof jnOpenDetail==='function'){var _od=jnOpenDetail;jnOpenDetail=function(id){var r=_od.apply(this,arguments);
+  if(!fromPop){var s=history.state||{};if(!(s.jp==='detail'&&s.id===String(id)))push(st('journal',{jp:'detail',id:String(id)}),'journal');}return r;};}
+/* the Insights page opens through an internal call, so watch it instead of wrapping a function */
+(function(){var sp=$('jnp_stats');if(!sp||!window.MutationObserver)return;var open=sp.classList.contains('on');
+  new MutationObserver(function(){var on=sp.classList.contains('on');
+    if(on&&!open){open=true;if(!fromPop){var s=history.state||{};if(s.jp!=='stats')push(st('journal',{jp:'stats'}),'journal');}}
+    else if(!on)open=false;}).observe(sp,{attributes:true,attributeFilter:['class']});})();
+if(typeof jnShowDash==='function'){var _jd=jnShowDash;jnShowDash=function(){
+  var s=history.state,a=arguments,self=this;
+  if(!fromPop&&s&&s.mt&&!s.modal&&(s.jp==='detail'||s.jp==='stats')){history.back();
+    setTimeout(function(){var d=$('jnp_dash');if(d&&!d.classList.contains('on')){fromPop=true;try{_jd.apply(self,a);}finally{fromPop=false;}}},300);return;}
+  return _jd.apply(this,arguments);};}
+var MODALS=[['moverlay','closeM'],['emod_ov','closeEmod'],['jn_save_modal','jnCloseSaveModal']];
+MODALS.forEach(function(m){var el=$(m[0]);if(!el||!window.MutationObserver)return;var open=el.classList.contains('on');
+  new MutationObserver(function(){var on=el.classList.contains('on');
+    if(on&&!open){open=true;try{history.pushState(Object.assign({},history.state||st(curTab()),{modal:m[0]}),'','#'+curTab());}catch(x){}}
+    else if(!on&&open){open=false;if(history.state&&history.state.modal===m[0]){try{history.back();}catch(x){}}}
+  }).observe(el,{attributes:true,attributeFilter:['class']});});
+window.addEventListener('popstate',function(e){
+  var s=e.state;
+  MODALS.forEach(function(m){var el=$(m[0]);if(el&&el.classList.contains('on')&&!(s&&s.modal===m[0])){try{window[m[1]]();}catch(x){}}});
+  if(!s||!s.mt)return;
+  fromPop=true;
+  try{
+    if(s.tab&&s.tab!==curTab())showTab(s.tab);
+    if(s.tab==='journal'){
+      if(s.jp==='detail'&&s.id&&typeof jnOpenDetail==='function')jnOpenDetail(s.id);
+      else{var d=$('jnp_dash');if(d&&!d.classList.contains('on')&&typeof jnShowDash==='function')jnShowDash();}
+    }
+  }finally{fromPop=false;}
+});
+
+/* 3) quick draw: "Draw again" after a reading, and ?draw=1 (used by the home-screen shortcut) */
+function addAgain(){
+  try{var bar=document.querySelector('#ra .jn-save-bar');if(bar&&!$('mt_again_btn')){
+    var b=document.createElement('button');b.className='jn-save-btn';b.id='mt_again_btn';
+    b.setAttribute('data-en','🔄 Draw again');b.setAttribute('data-ru','🔄 Тянуть снова');b.textContent=say('🔄 Draw again','🔄 Тянуть снова');
+    b.onclick=function(){if(typeof doPull==='function')doPull();var t=$('ra');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'});};
+    bar.insertBefore(b,bar.firstChild);}}catch(x){}}
+if(typeof renderReading==='function'){var _rr=renderReading;renderReading=function(){var r=_rr.apply(this,arguments);addAgain();return r;};}
+if(qDraw){setTimeout(function(){try{if(curTab()!=='read'&&typeof showTab==='function')showTab('read');if(typeof doPull==='function')doPull();
+  history.replaceState(st('read'),'',location.pathname+'#read');}catch(x){}},0);}
+}catch(err){try{console.warn('app state disabled:',err);}catch(x){}}})();
 </script>
 </body>
 </html>

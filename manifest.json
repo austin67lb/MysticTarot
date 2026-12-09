@@ -38,7 +38,7 @@
       "name": "Draw Cards",
       "short_name": "Reading",
       "description": "Start a new tarot reading",
-      "url": "./?tab=read",
+      "url": "./?tab=read&draw=1",
       "icons": [
         {
           "src": "icon-192.png",
