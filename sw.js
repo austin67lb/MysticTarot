@@ -1,5 +1,5 @@
 // Mystic Tarot Service Worker. Path-independent: works at a domain root or any subfolder.
-const VERSION = 'v3';
+const VERSION = 'v5';
 const SHELL = 'mystic-tarot-shell-' + VERSION;
 const BASE = new URL('./', self.registration.scope).href;
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png',
